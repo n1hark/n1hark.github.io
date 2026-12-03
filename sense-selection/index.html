@@ -18,6 +18,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet" />
+    <script>
+      // Follow the theme chosen on n1hark.github.io (same localStorage key as the main site).
+      (function () {
+        var setting = "system";
+        try {
+          setting = localStorage.getItem("theme") || "system";
+        } catch (e) {}
+        var media = window.matchMedia("(prefers-color-scheme: dark)");
+        function apply() {
+          var theme = setting === "dark" || (setting !== "light" && media.matches) ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+        apply();
+        if (media.addEventListener) {
+          media.addEventListener("change", apply);
+        }
+      })();
+    </script>
     <style>
       :root {
         --bg: #ffffff;
@@ -29,17 +47,15 @@
         --accent-soft: #e5f3f9;
         --code-bg: #f5f7f9;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1c1c1d;
-          --fg: #e8e8e8;
-          --muted: #a4a7ab;
-          --line: #333336;
-          --soft: #252527;
-          --accent: #4fb3d9;
-          --accent-soft: #1d3540;
-          --code-bg: #252527;
-        }
+      :root[data-theme="dark"] {
+        --bg: #1c1c1d;
+        --fg: #e8e8e8;
+        --muted: #a4a7ab;
+        --line: #333336;
+        --soft: #252527;
+        --accent: #4fb3d9;
+        --accent-soft: #1d3540;
+        --code-bg: #252527;
       }
       * {
         box-sizing: border-box;
@@ -250,6 +266,23 @@
         font-size: 0.8rem;
         cursor: pointer;
       }
+      .theme-toggle {
+        position: fixed;
+        top: 14px;
+        right: 16px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 1rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .theme-toggle:hover {
+        color: var(--fg);
+      }
       footer {
         margin-top: 64px;
         padding-top: 18px;
@@ -373,6 +406,7 @@
     </style>
   </head>
   <body>
+    <button class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">&#9680;</button>
     <main>
       <a class="home" href="https://n1hark.github.io/">&larr; n1hark.github.io</a>
 
@@ -1013,6 +1047,13 @@
       <footer><a href="https://n1hark.github.io/">n1hark.github.io</a></footer>
     </main>
     <script>
+      document.querySelector(".theme-toggle").addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {}
+      });
       document.querySelectorAll(".copy").forEach(function (button) {
         button.addEventListener("click", function () {
           var text = document.getElementById(button.dataset.target).textContent;
