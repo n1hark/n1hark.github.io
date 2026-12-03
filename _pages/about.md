@@ -36,22 +36,22 @@ Outside of research, I course-assist for STAT 207 (Data Science Exploration) and
 ### Publications
 
 <div class="pub-list">
-  <div class="row pub align-items-center">
-    <div class="col-sm-5">
-      <a href="/sense-selection/"><img src="/assets/img/publication_preview/sense_selection.png" alt="Eight mustang cars and one horse generated for 'a photo of a mustang in the countryside'" class="img-fluid rounded pub-thumb" /></a>
+  <div class="pub">
+    <div class="pub-media">
+      <a href="/sense-selection/"><img src="/assets/img/publication_preview/sense_selection.png" alt="Eight mustang cars and one horse generated for 'a photo of a mustang in the countryside'" class="pub-thumb" /></a>
     </div>
-    <div class="col-sm-7">
+    <div class="pub-text">
       <a class="pub-title" href="/sense-selection/">From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</a><br />
       <strong>Nihar Kalode</strong>, <a href="https://slazebni.cs.illinois.edu/">Svetlana Lazebnik</a><br />
       <strong><em>Preprint</em>, 2026</strong><br />
       <a href="/assets/pdf/sense_selection.pdf">Paper</a> | <a href="/sense-selection/">Project Page</a>
     </div>
   </div>
-  <div class="row pub align-items-center">
-    <div class="col-sm-5">
-      <a href="/sparse-label-smoothing/"><img src="/assets/img/publication_preview/ssa_ls.png" alt="Reliability diagrams: cross-entropy (ECE 7.26) versus SSA-LS (ECE 3.76)" class="img-fluid rounded pub-thumb" /></a>
+  <div class="pub">
+    <div class="pub-media">
+      <a href="/sparse-label-smoothing/"><img src="/assets/img/publication_preview/ssa_ls.png" alt="Reliability diagrams: cross-entropy (ECE 7.26) versus SSA-LS (ECE 3.76)" class="pub-thumb" /></a>
     </div>
-    <div class="col-sm-7">
+    <div class="pub-text">
       <a class="pub-title" href="/sparse-label-smoothing/">Sparsifying Label Smoothing to Better Calibrate Classifiers</a><br />
       <strong>Nihar Kalode</strong><br />
       <strong><em>Preprint</em>, 2026</strong><br />
@@ -62,20 +62,45 @@ Outside of research, I course-assist for STAT 207 (Data Science Exploration) and
 </div>
 
 <style>
-  .pub {
-    margin: 0 0 1.6rem;
+  .pub-list .pub {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    margin: 0 0 1.8rem;
   }
-  .pub-thumb {
+  .pub-list .pub-media {
+    flex: 0 0 38%;
+    max-width: 38%;
+  }
+  .pub-list .pub-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.6;
+  }
+  .pub-list .pub-thumb {
+    display: block;
     width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 6px;
     border: 1px solid var(--global-divider-color, #ddd);
     background: #fff;
   }
-  .pub-title {
-    font-weight: 500;
+  .pub-list .pub-title {
+    font-weight: 600;
   }
-  @media (max-width: 575px) {
-    .pub-thumb {
-      margin-bottom: 0.6rem;
+  .pub-list strong {
+    font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    .pub-list .pub {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+    .pub-list .pub-media {
+      max-width: 100%;
     }
   }
 </style>
