@@ -33,6 +33,18 @@ Outside of research, I course-assist for STAT 207 (Data Science Exploration) and
 
 ---
 
+### Education
+
+<div class="d-flex justify-content-between align-items-baseline">
+  <strong>University of Illinois Urbana-Champaign</strong>
+  <span class="text-muted">2024 – 2028</span>
+</div>
+<div class="text-muted" style="font-size: 0.95em;">
+  B.S. Mathematics & Computer Science &nbsp;·&nbsp; BSLAS Statistics &nbsp;·&nbsp; GPA: 3.98
+</div>
+
+---
+
 ### Publications
 
 <div class="pub-list">
@@ -107,14 +119,3 @@ Outside of research, I course-assist for STAT 207 (Data Science Exploration) and
 
 ---
 
-### Education
-
-<div class="d-flex justify-content-between align-items-baseline">
-  <strong>University of Illinois Urbana-Champaign</strong>
-  <span class="text-muted">2024 – 2028</span>
-</div>
-<div class="text-muted" style="font-size: 0.95em;">
-  B.S. Mathematics & Computer Science &nbsp;·&nbsp; BSLAS Statistics &nbsp;·&nbsp; GPA: 3.98
-</div>
-
----
