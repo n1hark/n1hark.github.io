@@ -1,52 +1,1033 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</title>
-  <meta name="description" content="Project page for From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models.">
-  <style>
-    :root { --fg: #1a1a1a; --muted: #5f6368; --accent: #13294b; --line: #e3e3e3; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--fg); line-height: 1.6; background: #fff; }
-    main { max-width: 820px; margin: 0 auto; padding: 64px 24px 80px; }
-    h1 { font-size: 2rem; line-height: 1.25; text-align: center; margin: 0 0 20px; letter-spacing: -0.01em; }
-    .authors { text-align: center; font-size: 1.1rem; margin: 0; }
-    .authors a { color: var(--accent); text-decoration: none; }
-    .authors a:hover { text-decoration: underline; }
-    .affil { text-align: center; color: var(--muted); margin: 4px 0 28px; }
-    .links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
-    .btn { display: inline-block; padding: 8px 18px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-size: 0.95rem; }
-    .btn.disabled { background: #c9ced6; color: #fff; cursor: default; }
-    h2 { font-size: 1.3rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-top: 40px; }
-    .note { color: var(--muted); font-style: italic; }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 64px; }
-    footer a { color: var(--muted); }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</h1>
-    <p class="authors">
-      <a href="https://n1hark.github.io/">Nihar Kalode</a>,
-      <a href="https://slazebni.cs.illinois.edu/">Svetlana Lazebnik</a>
-    </p>
-    <p class="affil">University of Illinois Urbana-Champaign</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</title>
+    <meta
+      name="description"
+      content="Text-to-image models collapse onto one meaning of an ambiguous word. We trace the choice to the coarsest frequencies of the generative noise, show the model reads it, and steer toward missing senses."
+    />
+    <meta property="og:title" content="From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models" />
+    <meta
+      property="og:description"
+      content="Why text-to-image models draw one meaning of an ambiguous word, where in the noise the choice is made, and how to steer toward the others."
+    />
+    <meta property="og:image" content="https://n1hark.github.io/sense-selection/assets/teaser.webp" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #1f2328;
+        --muted: #5f6368;
+        --line: #e6e6e6;
+        --soft: #f5f7f9;
+        --accent: #1f7fa6;
+        --accent-soft: #e5f3f9;
+        --code-bg: #f5f7f9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c1c1d;
+          --fg: #e8e8e8;
+          --muted: #a4a7ab;
+          --line: #333336;
+          --soft: #252527;
+          --accent: #4fb3d9;
+          --accent-soft: #1d3540;
+          --code-bg: #252527;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          "Roboto",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Helvetica,
+          Arial,
+          sans-serif;
+        font-weight: 300;
+        line-height: 1.65;
+        font-size: 17px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 56px 22px 72px;
+      }
+      .home {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      header {
+        text-align: center;
+        margin: 18px 0 30px;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 4vw, 2.35rem);
+        font-weight: 500;
+        line-height: 1.25;
+        margin: 0 0 18px;
+        letter-spacing: -0.01em;
+      }
+      .authors {
+        font-size: 1.12rem;
+        margin: 0;
+        font-weight: 400;
+      }
+      .affil {
+        color: var(--muted);
+        margin: 2px 0 22px;
+      }
+      .links {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-block;
+        padding: 7px 18px;
+        border-radius: 999px;
+        background: var(--fg);
+        color: var(--bg);
+        font-size: 0.93rem;
+        font-weight: 400;
+      }
+      .btn:hover {
+        text-decoration: none;
+        opacity: 0.85;
+      }
+      .btn.soon {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        cursor: default;
+      }
+      figure {
+        margin: 26px 0 8px;
+      }
+      .frame {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 14px;
+        border: 1px solid var(--line);
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 2.2fr 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      @media (max-width: 640px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+      figure.slim {
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      figure.narrow {
+        max-width: 560px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      figcaption,
+      .note {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-top: 9px;
+      }
+      .tldr {
+        background: var(--accent-soft);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin: 30px 0 10px;
+        font-size: 1.05rem;
+        font-weight: 400;
+      }
+      .tldr b {
+        color: var(--accent);
+        font-weight: 500;
+        margin-right: 6px;
+      }
+      section {
+        margin-top: 54px;
+      }
+      h2 {
+        font-size: 1.45rem;
+        font-weight: 500;
+        margin: 0 0 10px;
+        line-height: 1.3;
+      }
+      .num {
+        display: inline-block;
+        color: var(--accent);
+        font-weight: 700;
+        margin-right: 10px;
+      }
+      p {
+        margin: 10px 0;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0 4px;
+      }
+      .chip {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 13px;
+        font-size: 0.88rem;
+        font-weight: 400;
+      }
+      .chip strong {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .abstract p {
+        text-align: justify;
+      }
+      @media (max-width: 640px) {
+        .abstract p {
+          text-align: left;
+        }
+      }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+        line-height: 1.55;
+        margin: 0;
+      }
+      .bib {
+        position: relative;
+      }
+      .copy {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--muted);
+        border-radius: 6px;
+        padding: 3px 10px;
+        font: inherit;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+      .lead {
+        font-size: 1.08rem;
+        font-weight: 400;
+        color: var(--accent);
+        margin: 2px 0 12px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 22px 0 6px;
+      }
+      @media (max-width: 720px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .stat {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 14px 12px;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .stat .big {
+        display: block;
+        font-size: 1.75rem;
+        font-weight: 500;
+        color: var(--fg);
+        margin-bottom: 4px;
+        letter-spacing: -0.01em;
+      }
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 16px;
+        margin: 26px 0 0;
+        font-size: 0.9rem;
+      }
+      .findings {
+        padding-left: 20px;
+        margin: 18px 0;
+      }
+      .findings li {
+        margin: 8px 0;
+      }
+      .findings strong {
+        font-weight: 500;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.93rem;
+        margin: 18px 0 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 500;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      td.win {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
+      details {
+        margin: 22px 0 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 16px;
+        background: var(--soft);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 400;
+        color: var(--accent);
+      }
+      details[open] summary {
+        margin-bottom: 4px;
+      }
+      details figure {
+        margin-top: 16px;
+      }
+      .takeaway {
+        margin: 60px 0 0;
+        padding: 20px 22px;
+        border-left: 4px solid var(--accent);
+        background: var(--soft);
+        border-radius: 0 10px 10px 0;
+        font-size: 1.05rem;
+        font-weight: 400;
+      }
+      strong {
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="home" href="https://n1hark.github.io/">&larr; n1hark.github.io</a>
 
-    <div class="links">
-      <!-- When ready: change class="btn disabled" to class="btn" and set href. -->
-      <a class="btn disabled" aria-disabled="true">Paper (coming soon)</a>
-      <a class="btn disabled" aria-disabled="true">arXiv (coming soon)</a>
-      <a class="btn disabled" aria-disabled="true">Code (coming soon)</a>
-    </div>
+      <header>
+        <h1>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</h1>
+        <p class="authors">
+          <a href="https://n1hark.github.io/">Nihar Kalode</a> &nbsp;&middot;&nbsp;
+          <a href="https://slazebni.cs.illinois.edu/">Svetlana Lazebnik</a>
+        </p>
+        <p class="affil">University of Illinois Urbana-Champaign</p>
+        <div class="links">
+          <a class="btn" href="/assets/pdf/sense_selection.pdf">Paper (PDF)</a>
+          <!-- When ready: change class="btn soon" to class="btn" and add href. -->
+          <a class="btn soon" aria-disabled="true">arXiv (soon)</a>
+          <a class="btn soon" aria-disabled="true">Code (soon)</a>
+          <a class="btn" href="#bibtex">BibTeX</a>
+        </div>
+      </header>
 
-    <h2>Abstract</h2>
-    <p class="note">The paper, abstract, and results will be posted here soon.</p>
-    <!-- Replace the line above with the abstract when you post it. -->
+      <figure>
+        <div class="frame">
+          <img
+            src="assets/teaser.webp"
+            alt="FLUX.1 [schnell] and SD3.5-Medium samples for three ambiguous prompts: the seal is always the animal, the track almost always a railroad, the mustang almost always a car."
+          />
+        </div>
+        <figcaption>
+          <strong>Sense collapse in text-to-image models.</strong> Given a prompt that fits multiple meanings of an ambiguous word (in red), T2I
+          models collapse onto one meaning instead of depicting its varied interpretations: FLUX.1 [schnell] (left) and SD3.5-M (right) rarely, if
+          ever, render the seal as a stamp, the track as a running oval, or the mustang as a horse. Below each row: the sense distribution over 64
+          images; the boxed image is an example of the minority sense.
+        </figcaption>
+      </figure>
 
-    <footer>
-      <a href="https://n1hark.github.io/">n1hark.github.io</a>
-    </footer>
-  </main>
-</body>
+      <div class="tldr">
+        <b>TL;DR</b> T2I models collapse onto one sense of an ambiguous word. In diffusion and flow models, the lowest frequencies of the generative
+        noise carry the sense a sample takes, yet the same noise can mean different senses to different models: the map from noise to sense belongs to
+        the model. The model commits early, before the sense is visible, so its own features can group samples by sense without labels, steer seeds
+        toward minority senses, and give each sense its own prototype.
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="big">24</span><span>open diffusion, flow &amp; autoregressive models, all collapsed</span></div>
+        <div class="stat"><span class="big">0.08%</span><span>of Fourier coefficients can transplant a sense</span></div>
+        <div class="stat"><span class="big">5%</span><span>of sampling, and the sense is already readable</span></div>
+        <div class="stat"><span class="big">4&rarr;40%</span><span>cars among &ldquo;jaguar&rdquo; samples after steering</span></div>
+      </div>
+
+      <nav class="toc" aria-label="Sections">
+        <a href="#census">Census</a>
+        <a href="#noise">The sense lives in the noise</a>
+        <a href="#layout">Same layout, different sense</a>
+        <a href="#reading">Reading the sense</a>
+        <a href="#groups">Label-free sense groups</a>
+        <a href="#steering">Steering walks</a>
+        <a href="#averages">Mental averages</a>
+      </nav>
+
+      <section class="abstract">
+        <h2>Abstract</h2>
+        <p>
+          A word with several meanings leaves a text-to-image model to resolve the lexical ambiguity on its own, and we ask how it makes that choice.
+          First, we document and investigate widespread sense collapse across major open diffusion, flow, and autoregressive generators: despite their
+          ability to render alternative meanings, these models overwhelmingly favor one. We then study how individual generations select a sense, and
+          show that, in diffusion and flow models, sense selection is strongly influenced by the coarsest spatial structure of the generative noise.
+          Transplanting low-frequency bands comprising as little as 0.08% of the Fourier coefficients between cross-sense seeds can transfer the
+          donor&rsquo;s sense. The generative noise alone does not determine the sense, however, and the noise-to-sense mapping is model-specific, as
+          identical generative noise can produce similar layouts but different senses across models. The sense is also readable from denoiser features
+          within the first 5% of sampling steps, before it becomes visible, and reliably by mid-sampling. These findings allow us to discover sense
+          groups intrinsically from the model&rsquo;s own features and recognize them early in generation, which enables steering walks that boost
+          sense diversity, as well as per-sense concept prototypes.
+        </p>
+      </section>
+
+      <section id="census">
+        <h2><span class="num">01</span>A census of sense collapse</h2>
+        <p class="lead">Images can vary in layout and style, yet all show one sense.</p>
+        <p>
+          <em>Sense collapse</em> differs from the better-known mode collapse. We measure it in 24 open diffusion, flow and autoregressive models,
+          including preference-tuned, fine-tuned and distilled variants, on the 100 ambiguous words of Cekinmez et al. plus four unambiguous controls.
+          The prompt is the bare word, every model&ndash;word pair gets 64 samples, and three VLM judges assign each image a sense by majority vote.
+        </p>
+        <figure class="slim">
+          <div class="frame">
+            <img src="assets/census.svg" alt="Mean normalized sense entropy with 95% CIs for 24 models; all values lie below 0.3." />
+          </div>
+          <figcaption>
+            <strong>Sense collapse is universal.</strong> Mean normalized sense entropy with 95% CIs over the 84 words on which all 24 arms produce
+            images of a listed sense. 1 means uniform over senses; lower means more concentrated.
+          </figcaption>
+        </figure>
+        <ul class="findings">
+          <li>
+            <strong>Collapse is widespread.</strong> In every diffusion and flow model, the dominant sense takes 90&ndash;98% of the images that show
+            a sense, about as much as the single-sense controls (0.94&ndash;1.0). Models also agree: 88% pick the cross-model consensus sense.
+          </li>
+          <li>
+            <strong>Collapse is not incapacity.</strong> Glossing the prompt (<em>&ldquo;crane, bird&rdquo;</em>) lets the models draw far more of the
+            listed senses, even with one-eighth of the images.
+          </li>
+          <li>
+            <strong>Post-training alters only the degree of collapse; it does not cause it.</strong> DPO, fine-tuning and distillation all start from
+            base models that are already strongly collapsed.
+          </li>
+          <li>
+            <strong>Visual diversity is not sense diversity.</strong> Pink noise roughly doubles visual diversity, yet the top sense still takes
+            93&ndash;98% of seeds; antithetic pairs keep the sense in 99&ndash;100% of cases.
+          </li>
+        </ul>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sense coverage</th>
+                <th>Bare word</th>
+                <th>Sense gloss</th>
+                <th>Gap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SD1.5</td>
+                <td>51.9%</td>
+                <td>82.2%</td>
+                <td>+30.3 pp</td>
+              </tr>
+              <tr>
+                <td>SDXL</td>
+                <td>50.4%</td>
+                <td>80.5%</td>
+                <td>+30.1 pp</td>
+              </tr>
+              <tr>
+                <td>SD3.5-M</td>
+                <td>43.4%</td>
+                <td>85.1%</td>
+                <td>+41.7 pp</td>
+              </tr>
+              <tr>
+                <td>FLUX.1-schnell</td>
+                <td>37.6%</td>
+                <td>88.3%</td>
+                <td>+50.7 pp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Collapse is not incapacity.</strong> Share of 343 candidate senses drawn at least once under bare-word prompting (64 images) and
+          sense-gloss prompting (8 images).
+        </p>
+        <details>
+          <summary>More: neutral sentence prompts, and pink &amp; antithetic noise</summary>
+          <figure>
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/sentence_prompts.webp"
+                alt="Eight samples each for 'a pitcher in the late afternoon sun' and 'a bow resting on a wooden table' from four models."
+              />
+            </div>
+            <figcaption>
+              <strong>Sense collapse with neutral sentence prompts.</strong> Despite identical prompts, the models prefer different senses: SD1.5 and
+              SDXL mostly render <em>bow</em> as a ribbon, SD3.5-M as a weapon or violin bow, and FLUX.1 [schnell] as a weapon. Every model still
+              collapses onto a dominant sense.
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/pink_antithetic.webp"
+                alt="Seeds under Gaussian noise, pink noise and negated noise on SDXL-Turbo and FLUX.1-schnell: images change but senses do not."
+              />
+            </div>
+            <figcaption>
+              <strong>Pink and antithetic noise do not boost sense diversity.</strong> Four random seeds per word under Gaussian noise <em>z</em>,
+              pink noise, and &minus;<em>z</em> (SDXL-Turbo and FLUX.1-schnell). Both change the image but keep the sense.
+            </figcaption>
+          </figure>
+        </details>
+      </section>
+
+      <section id="noise">
+        <h2><span class="num">02</span>The sense lives in the noise</h2>
+        <p class="lead">The lowest frequencies of the generative noise carry the sense of its image.</p>
+        <p>
+          For a fixed model <em>m</em> and prompt <em>w</em> with a deterministic sampler, the initial noise determines the image and hence the sense.
+          This defines a <em>noise-to-sense map</em> s<sub>m,w</sub>: each sense is a region of noise space, and its probability mass under
+          <em>z</em> ~ N(0, I) sets how often the sense is generated. Sense collapse is that mass concentrating on one sense. To find which components
+          of the noise matter, we <em>band swap</em>: a recipient seed takes a frequency band B of a donor seed&rsquo;s 2D Fourier spectrum, S<sub
+            >B</sub
+          >
+          = P<sub>B</sub>z<sup>d</sup> + (I &minus; P<sub>B</sub>)z<sup>r</sup>.
+        </p>
+        <figure class="narrow">
+          <div class="frame">
+            <img
+              src="assets/bandswap_schematic.webp"
+              alt="Schematic: the lowest band of a donor seed's noise (about 0.079% of coefficients) is added to a recipient seed's noise, and the image switches from a baseball pitcher to a jug."
+            />
+          </div>
+          <figcaption>A band swap: the recipient keeps all of its noise except the lowest band, which comes from a cross-sense donor.</figcaption>
+        </figure>
+        <p>
+          <em>Sense transfer</em> E measures the donor&rsquo;s sense beyond what the intervention produces by itself (cross-sense swaps minus
+          same-sense swaps), over 56 word&ndash;model pairs.
+        </p>
+        <figure>
+          <div class="frame pair">
+            <img
+              src="assets/band_swaps.webp"
+              alt="Band swaps on SD3.5-M ('python') and FLUX.1-schnell ('pitcher'): low-band swaps transplant the donor's sense, high-band swaps do not."
+            />
+            <img src="assets/band_transfer.svg" alt="Sense transfer E rises with the low-band cutoff k for r ≤ k and stays near zero for r > k." />
+          </div>
+          <figcaption>
+            <strong>Low-frequency band swaps induce sense transplant.</strong> (a) We replace the recipient&rsquo;s initial-noise coefficients within
+            r &le; k (or above r &gt; k) with the donor&rsquo;s. (b) Mean sense transfer E for low- and high-band swaps on SD3.5-M and FLUX.1-schnell.
+            Larger low bands transfer more; high bands have negligible effect.
+          </figcaption>
+        </figure>
+        <div class="chips">
+          <span class="chip">Band [0, 2], <strong>0.08%</strong> of coefficients: E = <strong>0.23</strong></span>
+          <span class="chip">[0, 8], <strong>1.2%</strong>: E = <strong>0.42</strong></span>
+          <span class="chip">[0, 32]: E = <strong>0.67</strong></span>
+          <span class="chip">High band (8, &infin;): |E| &le; <strong>0.01</strong></span>
+        </div>
+        <p class="note">
+          Pooled over 56 word&ndash;models. Coefficient shares are for the 128&times;128 latents of SDXL, SD3.5-M and FLUX.1-schnell (SD1.5&rsquo;s
+          64&times;64 latent: 0.3% and 4.8%).
+        </p>
+        <p>
+          <strong>Phases, not amplitudes.</strong> Within [0, 8], transplanting only the donor&rsquo;s phases gives E = 0.23, while its amplitudes
+          alone leave the choice with the recipient (E = 0.00). That also explains why pink noise rarely changes the sense: it keeps every phase of
+          its white draw and reweights only the amplitudes.
+        </p>
+        <details>
+          <summary>More band swaps</summary>
+          <figure>
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/more_band_swaps.webp"
+                alt="Band swaps on SD1.5 ('turkey'), SDXL ('bass'), SD3.5-M ('python') and FLUX.1-schnell ('cape')."
+              />
+            </div>
+            <figcaption>
+              More band swaps between cross-sense seeds on SD1.5 (<em>turkey</em>), SDXL (<em>bass</em>), SD3.5-M (<em>python</em>) and FLUX.1-schnell
+              (<em>cape</em>). The lower band swaps induce a sense transplant.
+            </figcaption>
+          </figure>
+        </details>
+      </section>
+
+      <section id="layout">
+        <h2><span class="num">03</span>Same layout, different sense</h2>
+        <p class="lead">A shared layout is close to necessary for a shared sense, but far from sufficient.</p>
+        <p>
+          The low band is known to fix an image&rsquo;s coarse structure. So does it decide the sense simply by deciding the layout? We start 17 pairs
+          of models from the same noise (fine-tunes, DPO, distillation, scale, T5 removal, and different architectures) and render all 100 words with
+          64 seeds each. Layout similarity uses the self-similarity of DINO ViT-B/8 keys, and sense agreement is Cohen&rsquo;s &kappa; on
+          <em>layout-matched</em> seeds.
+        </p>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Layout AUC</th>
+                <th>% matched</th>
+                <th>Sense &kappa;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SD1.5 &rarr; DPO</td>
+                <td>.95</td>
+                <td>85</td>
+                <td class="win">.74</td>
+              </tr>
+              <tr>
+                <td>SD3.5-M &rarr; no T5</td>
+                <td>.94</td>
+                <td>82</td>
+                <td>.45</td>
+              </tr>
+              <tr>
+                <td>SD3.5-L &rarr; no T5</td>
+                <td>.93</td>
+                <td>78</td>
+                <td>.50</td>
+              </tr>
+              <tr>
+                <td>SD3.5-M &rarr; SD3.5-L</td>
+                <td>.76</td>
+                <td>34</td>
+                <td>.41</td>
+              </tr>
+              <tr>
+                <td>FLUX.1-dev &rarr; schnell</td>
+                <td>.68</td>
+                <td>21</td>
+                <td>.16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Layout and sense agreement</strong> for selected same-family pairs (all 18 in the paper). DPO and T5 removal keep the layout about
+          equally well, yet layout-matched seeds keep their sense far more often after DPO.
+        </p>
+        <figure class="slim">
+          <div class="frame">
+            <img
+              src="assets/layout_vs_sense.webp"
+              alt="One seed each for 'mercury', 'crane' and 'trunk', denoised by four SD3.5 variants: the composition carries over, but the sense changes."
+            />
+          </div>
+          <figcaption>
+            <strong>Same seed, same layout, different sense.</strong> Each column uses four SD3.5 variants to denoise the same seed (<em>mercury</em>:
+            planet or god; <em>crane</em>: machine or bird; <em>trunk</em>: car, luggage or elephant).
+          </figcaption>
+        </figure>
+        <p>
+          Without T5, only about half of the matched seeds that show a minority sense keep it. The same low band can thus mean different senses to
+          different models: <strong>the interpretation belongs to the model.</strong>
+        </p>
+      </section>
+
+      <section id="reading">
+        <h2><span class="num">04</span>Reading the sense from features</h2>
+        <p class="lead">Readable before visible.</p>
+        <p>
+          We train logistic-regression probes on held-out seeds, first on the generative noise&rsquo;s low band and then on the denoiser&rsquo;s
+          features: the guidance difference in the U-Nets&rsquo; mid-block h-space, and the word&rsquo;s own text tokens after a middle block of the
+          DiTs. The noise is barely readable; the denoiser reads the sense within the first 5% of sampling and very well by mid-sampling.
+        </p>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Probe AUC &uarr;</th>
+                <th>SD1.5</th>
+                <th>SDXL</th>
+                <th>SD3.5-M</th>
+                <th>FLUX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Noise (r &le; 2)</td>
+                <td>.60</td>
+                <td>.57</td>
+                <td>.52</td>
+                <td>.55</td>
+              </tr>
+              <tr>
+                <td>First pass</td>
+                <td>.73</td>
+                <td>.63</td>
+                <td>.64</td>
+                <td>.79</td>
+              </tr>
+              <tr>
+                <td>5% of sampling</td>
+                <td>.77</td>
+                <td>.69</td>
+                <td>.76</td>
+                <td>.88*</td>
+              </tr>
+              <tr>
+                <td>Mid-sampling</td>
+                <td class="win">.94</td>
+                <td class="win">.93</td>
+                <td class="win">.88</td>
+                <td class="win">.86</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Reading the sense.</strong> Probe AUC on held-out seeds, over 56 word&ndash;models. *FLUX.1-schnell has 4 sampling steps, so 5%
+          reports 25%.
+        </p>
+        <figure class="narrow">
+          <div class="frame">
+            <img
+              src="assets/readout.svg"
+              alt="Probe AUC on internal features stays high from the first pass, while the share of seeds whose final sense is visible in the preview rises slowly."
+            />
+          </div>
+          <figcaption>
+            <strong>Readable before visible.</strong> Held-out AUC of probes on the model&rsquo;s internal features (solid, 95% CI) and the share of
+            seeds whose final sense the judges name in the decoded &#7825;<sub>0</sub> preview (dashed), from the first pass to mid-sampling.
+          </figcaption>
+        </figure>
+        <p>
+          Each word is read along its own direction: a single probe trained across a model&rsquo;s words is at chance. This parallels the narrow
+          window in which diffusion models commit to a class.
+        </p>
+      </section>
+
+      <section id="groups">
+        <h2><span class="num">05</span>Label-free sense groups</h2>
+        <p class="lead">The model&rsquo;s own features recover the senses it keeps apart.</p>
+        <p>
+          We group a word&rsquo;s images using only the denoiser&rsquo;s features at mid-sampling, with no external encoder, no preset number of
+          groups and no sense names: HDBSCAN partitions of the features, combined by co-association. Labels are used only for scoring.
+        </p>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Second senses found &uarr;</th>
+                <th>n</th>
+                <th>CLIP + GMM, K = 2</th>
+                <th>True K</th>
+                <th>BIC</th>
+                <th>Ours</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SD1.5</td>
+                <td>37</td>
+                <td>10</td>
+                <td>11</td>
+                <td>12</td>
+                <td class="win">15</td>
+              </tr>
+              <tr>
+                <td>SDXL</td>
+                <td>27</td>
+                <td>5</td>
+                <td>6</td>
+                <td>9</td>
+                <td class="win">14</td>
+              </tr>
+              <tr>
+                <td>SD3.5-M</td>
+                <td>24</td>
+                <td>8</td>
+                <td>9</td>
+                <td class="win">10</td>
+                <td>9</td>
+              </tr>
+              <tr>
+                <td>FLUX</td>
+                <td>13</td>
+                <td>4</td>
+                <td>5</td>
+                <td class="win">6</td>
+                <td>5</td>
+              </tr>
+              <tr>
+                <td><strong>All</strong></td>
+                <td>101</td>
+                <td>27</td>
+                <td>31</td>
+                <td>37</td>
+                <td class="win">43</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Label-free sense groups.</strong> Second senses found out of n word&ndash;models with 128-seed pools. CLIP + GMM follows DMA&rsquo;s
+          mode discovery with CLIP L/14.
+        </p>
+        <div class="chips">
+          <span class="chip">Pair by pair: <strong>19</strong> second senses DMA&rsquo;s two clusters miss, vs <strong>3</strong> the other way</span>
+          <span class="chip">Where CLIP purity &lt; .7 (U-Nets): <strong>12</strong> vs 1&ndash;3</span>
+          <span class="chip"><strong>0</strong> new-sense groups on single-sense controls</span>
+        </div>
+      </section>
+
+      <section id="steering">
+        <h2><span class="num">06</span>Steering walks to minority senses</h2>
+        <p class="lead">Make a minority sense reachable without naming it.</p>
+        <p>
+          Each group other than the largest is a target. At up to five steps before the <em>read step</em> (the first step where a probe on a cheap
+          readout separates the target group with cross-validated AUC &ge; .9), we pause sampling and edit only the phases of the latent&rsquo;s low
+          band, keeping its amplitudes and DC term, so its power spectrum is unchanged. Each update turns the latent by at most 2&deg;.
+        </p>
+        <figure>
+          <div class="frame">
+            <img
+              src="assets/steer_walk.webp"
+              alt="Steering walk on SD3.5-M 'pitcher': a seed that would draw a glass jug on a baseball field is pushed across the sense boundary and ends as a baseball pitcher."
+            />
+          </div>
+          <figcaption>
+            <strong>A steering walk</strong> (SD3.5-M <em>&ldquo;pitcher&rdquo;</em>, one seed; schematic regions, real images). Unsteered, the seed
+            is drawn as a jug. At each step before the read step, a new probe (short dashed lines) separates the target group, and a push turns the
+            phases of the latent&rsquo;s low band toward it. Once the seed is past the sense boundary (star), sampling continues as usual and ends in
+            the minority sense.
+          </figcaption>
+        </figure>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Second-sense share</th>
+                <th>Walk</th>
+                <th>Random turn</th>
+                <th>Switched</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SD1.5</td>
+                <td class="win">.20 &rarr; .35</td>
+                <td>.20 &rarr; .21</td>
+                <td>.58</td>
+              </tr>
+              <tr>
+                <td>SDXL</td>
+                <td class="win">.26 &rarr; .29</td>
+                <td>.26 &rarr; .26</td>
+                <td>.38</td>
+              </tr>
+              <tr>
+                <td>SD3.5-M</td>
+                <td class="win">.30 &rarr; .35</td>
+                <td>.30 &rarr; .30</td>
+                <td>.65</td>
+              </tr>
+              <tr>
+                <td>FLUX</td>
+                <td class="win">.40 &rarr; .47</td>
+                <td>.40 &rarr; .40</td>
+                <td>.78</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Steering toward the second sense.</strong> Its share of the 128-image pool before &rarr; after the walks, and after random turns of
+          the same seeds by the same angles. Switched: walked seeds not already showing the second sense that end in it.
+        </p>
+        <p>
+          On SD1.5, <em>crane</em> goes from .23 to .42 and <em>jaguar</em> from .04 to .40, as 46 of 59 walked seeds become cars. A walk is only as
+          good as its target: toward groups at least 75% pure, 70% of walked seeds switch.
+        </p>
+        <details>
+          <summary>More: steering walks, and the shape of sense regions</summary>
+          <figure class="narrow">
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/more_walks.webp"
+                alt="Grid of steering walks on SD1.5, SDXL, SD3.5-M and FLUX.1-schnell, each showing a seed before and after the walk."
+              />
+            </div>
+            <figcaption>
+              <strong>Steering walks.</strong> Each block is one walk, from the largest group&rsquo;s sense (left) to the target group&rsquo;s sense
+              (right), with the start image and the same seed after the walk. Over all walks, 55% of the walked seeds not already showing the target
+              sense switch.
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/sense_regions.webp"
+                alt="Images along great-circle interpolations between noises on FLUX.1-schnell; the sense switches exactly once between cross-sense seeds."
+              />
+            </div>
+            <figcaption>
+              <strong>Sense regions are contiguous and approximately convex.</strong> Images along the great circle between two starting noises
+              (FLUX.1-schnell). The sense switches exactly once between cross-sense pairs (top two rows) and stays fixed between same-sense seeds
+              (bottom row).
+            </figcaption>
+          </figure>
+        </details>
+      </section>
+
+      <section id="averages">
+        <h2><span class="num">07</span>Per-sense mental averages</h2>
+        <p class="lead">Every mode gets its own prototype, rare ones included.</p>
+        <p>
+          Diffusion Mental Averages (DMA) summarize a concept in one prototype, but cluster samples in CLIP space into a preset number of clusters and
+          train an adapter per cluster. We run DMA within each label-free group instead, with the bare word and no adapter. Its average shows the
+          group&rsquo;s sense in 31 of the 35 SD1.5 groups whose seeds share a sense.
+        </p>
+        <figure>
+          <div class="frame">
+            <img
+              src="assets/prototypes.webp"
+              alt="Three label-free groups for 'turkey' on SD1.5 (the dish, the country's skyline, the interior of Hagia Sophia) with one DMA prototype each."
+            />
+          </div>
+          <figcaption>
+            <strong>One average per group</strong> (SD1.5, <em>&ldquo;turkey&rdquo;</em>): the dish, the country&rsquo;s skyline and an interior of
+            Hagia Sophia, each with its own DMA prototype (84, 37 and 7 seeds). A preset count of two would have to merge two of them.
+          </figcaption>
+        </figure>
+        <p>Rare senses get their own prototype too, such as <em>jaguar</em>&rsquo;s car (5 of 128 seeds) and <em>cobbler</em>&rsquo;s dessert (7).</p>
+        <details>
+          <summary>More: prototypes across the SD1.5 family</summary>
+          <figure class="narrow">
+            <div class="frame">
+              <img
+                loading="lazy"
+                src="assets/sd15_family_prototypes.webp"
+                alt="DMA prototypes of the largest and next label-free groups for 'trunk', 'jaguar' and 'chip' across six SD1.5 checkpoints."
+              />
+            </div>
+            <figcaption>
+              <strong>Prototypes across the SD1.5 family.</strong> For each word and variant, the DMA prototype of the largest label-free group (left)
+              and of the next group (right; hatched if none). Although the checkpoints share architecture and generative noise, they differ in how
+              many and exactly which senses they draw.
+            </figcaption>
+          </figure>
+        </details>
+      </section>
+
+      <div class="takeaway">
+        Collapse is a property of each model&rsquo;s map from coarse noise to meaning, and the model&rsquo;s own features can read this map to group
+        samples by sense without labels, steer seeds toward minority senses and summarize each sense with its own prototype.
+      </div>
+
+      <section id="bibtex">
+        <h2>BibTeX</h2>
+        <div class="bib">
+          <button class="copy" type="button" data-target="bibtex-code">Copy</button>
+          <pre id="bibtex-code">
+@misc{kalode2026noise,
+  title  = {From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models},
+  author = {Kalode, Nihar and Lazebnik, Svetlana},
+  year   = {2026},
+  note   = {Preprint}
+}</pre>
+        </div>
+      </section>
+
+      <footer><a href="https://n1hark.github.io/">n1hark.github.io</a></footer>
+    </main>
+    <script>
+      document.querySelectorAll(".copy").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var text = document.getElementById(button.dataset.target).textContent;
+          try {
+            navigator.clipboard.writeText(text).then(function () {
+              button.textContent = "Copied";
+              setTimeout(function () {
+                button.textContent = "Copy";
+              }, 1500);
+            });
+          } catch (e) {
+            button.textContent = "Select and copy";
+          }
+        });
+      });
+    </script>
+  </body>
 </html>
