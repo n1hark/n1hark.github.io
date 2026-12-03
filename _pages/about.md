@@ -118,4 +118,3 @@ Outside of research, I course-assist for STAT 207 (Data Science Exploration) and
 </style>
 
 ---
-
