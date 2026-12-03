@@ -4,14 +4,14 @@
 
 title: blank # the website title (if blank, full name will be used instead)
 first_name: Nihar
-middle_name: 
+middle_name:
 last_name: Kalode
 contact_note: >
-  
+
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
   Undergraduate researcher at UIUC working on generative modeling and representation learning.
 footer_text: >
-  
+
 keywords: nihar, nihar-kalode, kalode, uiuc # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: ⚛️ # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
@@ -354,8 +354,8 @@ display_categories: ["external-services"] # these categories will be displayed o
 # -----------------------------------------------------------------------------
 
 scholar:
-  last_name: [Einstein]
-  first_name: [Albert, A.]
+  last_name: [Kalode]
+  first_name: [Nihar, N.]
 
   style: apa
   locale: en
