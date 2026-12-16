@@ -333,7 +333,7 @@ const SXB = "explorer/";
     let fctx,
       FW,
       FH,
-      fstep = exStep,
+      fstep = Math.min(exStep, 2),
       vote = 0,
       vtimer = 0,
       floorT = 0,
@@ -354,7 +354,8 @@ const SXB = "explorer/";
     const consOf = new Array(N);
     ST.cons.forEach((c, j) => c.forEach((i) => (consOf[i] = j)));
     const nGroups = ST.cons.filter((c) => c.length >= 5).length;
-    let mview = "post";
+    let mview = "post",
+      mshow = false;
     let mt = 1,
       mraf = 0,
       mtimer = 0;
@@ -566,7 +567,8 @@ const SXB = "explorer/";
           fctx.lineWidth = 2;
           fctx.strokeRect(pad + b * c - 2, pad + a * c - 2, c + 4, c + 4);
         }
-      } else if (fstep === 2) {
+      } else if (fstep === 2 && mshow) mdraw();
+      else if (fstep === 2) {
         dots((i) => {
           const c = consCol[consOf[i]];
           if (c !== null) return GC[c];
@@ -581,13 +583,12 @@ const SXB = "explorer/";
             fctx.lineWidth = 2;
             fctx.stroke();
           });
-      } else mdraw();
+      }
     }
     const DESC = [
       `A view is one place in ${D.meta.label}’s network where we read its features of each image. Each of the ${NV} views clusters all ${N} images once, on its own; dimmed images fit no cluster in that view, so they cast no vote there.`,
       `How often each pair of images lands in the same cluster across the ${NV} views, sorted by final group. Bright means always together. Hover a cell to see the pair.`,
-      "Images that land together in fewer than 3 of every 10 views get split apart; what stays together forms a group. Strays (circled) fit no group, so they join the largest one.",
-      "R asks how alike two groups are compared with how alike each group is inside itself. Two groups that look nearly as alike as their own members do merge into one sense. The check runs before strays join; the matrix shows R between the final groups, after they have.",
+      "Images that land together rarely get split apart, and what stays together forms a group. Then, strays (circled) join the largest group. Finally, a merge check asks how alike two groups are compared with how alike each is inside itself. Groups that look nearly as alike as their own members get merged into one sense.",
     ];
     function pairView() {
       const B = $("#pairBox");
@@ -607,18 +608,14 @@ const SXB = "explorer/";
       } else if (fstep === 1) {
         T.innerHTML = '<div id="pairBox"></div>';
         pairView();
-      } else if (fstep === 2) {
-        T.innerHTML = `<h3>${nGroups} groups, ${ST.rest.length} strays</h3><button class="btn" id="floorB"><span class="fl"><span${floorT >= 1 ? ' class="h"' : ""}>Apply the floor</span><span${floorT >= 1 ? "" : ' class="h"'}>Undo the floor</span></span></button>`;
-        $("#floorB").onclick = () => {
-          floorT = floorT >= 1 ? 0 : 1;
-          fdraw();
-          ftext();
-        };
       } else {
+        const fl = `<h3>${nGroups} groups, ${ST.rest.length} strays</h3><button class="btn" id="floorB"><span class="fl"><span${floorT >= 1 ? ' class="h"' : ""}>Apply the floor</span><span${floorT >= 1 ? "" : ' class="h"'}>Undo the floor</span></span></button>`;
         const R = D.stats;
         let hi = 0;
         for (let a = 0; a < KG; a++) for (const b in R[a].R) if (R[a].R[b] >= 0.6) hi++;
-        T.innerHTML = `<h3>${nGroups > KG ? `${nGroups} groups → ${KG}` : "No merge here"}</h3><div class="seg" id="mvSeg"${nGroups > KG ? "" : " hidden"}><button data-v="pre" aria-pressed="${mview === "pre"}">Before merge</button><button data-v="post" aria-pressed="${mview === "post"}">After merge</button></div><div id="rmat" style="grid-template-columns:repeat(${KG + 1},minmax(0,1fr))"></div>`;
+        T.innerHTML =
+          fl +
+          `<h3 style="margin-top:22px">Merge check: ${nGroups > KG ? `${nGroups} groups → ${KG}` : "no merge here"}</h3><div class="seg" id="mvSeg"${nGroups > KG ? "" : " hidden"}><button data-v="floor" aria-pressed="${!mshow}">Groups</button><button data-v="pre" aria-pressed="${mshow && mview === "pre"}">Before merge</button><button data-v="post" aria-pressed="${mshow && mview === "post"}">After merge</button></div><div id="rmat" style="grid-template-columns:repeat(${KG + 1},minmax(0,1fr))"></div>`;
         let h = "<div></div>" + D.names.map((n, g) => `<div style="background:${GC[g]};color:${THM.onc}" title="${esc(n)}">g${g}</div>`).join("");
         for (let a = 0; a < KG; a++) {
           h += `<div style="background:${GC[a]};color:${THM.onc}" title="${esc(D.names[a])}">g${a}</div>`;
@@ -633,8 +630,17 @@ const SXB = "explorer/";
           }
         }
         $("#rmat").innerHTML = h;
-        segs("#mvSeg", mgo);
-        $("#rmat").insertAdjacentHTML("afterend", '<p class="mute" style="margin:8px 0 0;font-size:14px">R after strays join</p>');
+        $("#floorB").onclick = () => {
+          floorT = floorT >= 1 ? 0 : 1;
+          fdraw();
+          ftext();
+        };
+        segs("#mvSeg", (v) => {
+          mshow = v !== "floor";
+          $("#fmode").hidden = mshow;
+          if (mshow) mgo(v);
+          else fdraw();
+        });
         const ks = [...Array(KG).keys()],
           na = ks.some((a) => ks.some((b) => a !== b && R[a].R[b] === undefined));
         if (na)
@@ -653,7 +659,7 @@ const SXB = "explorer/";
       $("#fplay .ic").innerHTML = on
         ? '<svg viewBox="0 0 10 10"><path d="M2 1.5h2.2v7H2zM5.8 1.5H8v7H5.8z"/></svg>'
         : '<svg viewBox="0 0 10 10"><path d="M2.5 1.2L9 5L2.5 8.8z"/></svg>';
-      $("#fplay").setAttribute("aria-label", on ? "Pause the views" : "Play the views");
+      $("#fplay").setAttribute("aria-label", on ? "Pause the votes" : "Play the votes");
     }
     function playV() {
       stopV();
@@ -674,6 +680,7 @@ const SXB = "explorer/";
     }
     setCnt();
     icon(false);
+    if (fstep === 0 && !RM) playV();
     $("#fplay").onclick = () => {
       vtimer ? stopV() : playV();
     };
@@ -687,21 +694,16 @@ const SXB = "explorer/";
     };
     pressed("#stepSeg", String(fstep));
     $("#fov").hidden = fstep !== 0;
-    $("#fmode").hidden = fstep === 1 || fstep === 3;
+    $("#fmode").hidden = fstep === 1;
     segs("#stepSeg", (v) => {
       fstep = exStep = +v;
       clearTimeout(mtimer);
       cancelAnimationFrame(mraf);
-      if (fstep === 3 && nGroups > KG) {
-        mt = 0;
-        mview = "pre";
-        mtimer = setTimeout(() => {
-          if (fstep === 3 && !xdead) mgo("post");
-        }, 800);
-      }
+      mshow = false;
       if (fstep !== 0) stopV();
+      else if (!vtimer && !RM) playV();
       $("#fov").hidden = fstep !== 0;
-      $("#fmode").hidden = fstep === 1 || fstep === 3;
+      $("#fmode").hidden = fstep === 1;
       fdraw();
       ftext();
     });
@@ -1533,20 +1535,24 @@ const SXB = "explorer/";
         cs = 30,
         ps = Math.min(46, (100 - (n - 1) * gap) / n),
         tot = n * ps + (n - 1) * gap,
-        H = Math.max(cs, tot),
+        hh = 7,
+        Hb = Math.max(cs, tot),
+        H = hh + Hb,
         cx0 = 1,
-        cy0 = (H - cs) / 2,
+        cy0 = hh + (Hb - cs) / 2,
         px = 100 - ps - 1;
       $("#flower").style.aspectRatio = `100/${H}`;
       let sv = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${others.map((g) => `<marker id="ah${g}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${GC[g]}"/></marker>`).join("")}</defs>`;
-      let h = "";
+      let h = `<div class="fh" style="left:${cx0}%;top:${((cy0 - hh) / H) * 100}%;width:${cs}%;height:${(hh / H) * 100}%">Source</div>`;
       others.forEach((g, k) => {
-        const y = (H - tot) / 2 + k * (ps + gap),
+        const y = hh + (Hb - tot) / 2 + k * (ps + gap),
           x1 = cx0 + cs + 1.5,
-          y1 = H / 2,
+          y1 = hh + Hb / 2,
+          xm = x1 + 1.5,
           x2 = px - 2.5,
           y2 = y + ps / 2;
-        sv += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GC[g]}" stroke-width="1.2" stroke-linecap="round" marker-end="url(#ah${g})"/>`;
+        sv += `<polyline points="${x1},${y1} ${xm},${y1} ${xm},${y2} ${x2},${y2}" fill="none" stroke="${GC[g]}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah${g})"/>`;
+        h += `<div class="fn" style="left:${xm}%;top:${(y2 / H) * 100}%;width:${x2 - xm}%;color:${GC[g]}">${k === 0 ? '<span class="ft">Target</span>' : ""}${esc(D.names[g])}</div>`;
         const w = walkOf(seed, g),
           f = w.fr[w.fr.length - 1];
         h += `<button class="p" data-g="${g}" aria-pressed="${g === target}" aria-label="walk toward ${esc(D.names[g])}" title="${esc(D.names[g])}" style="${K.bgHi(f.a, f.i)};left:${px}%;top:${(y / H) * 100}%;width:${ps}%;height:${(ps / H) * 100}%;border-color:${GC[g]}"></button>`;

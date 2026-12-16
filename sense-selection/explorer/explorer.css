@@ -942,6 +942,44 @@
     padding: 3px 2px;
   }
 }
+#sx #flower .fh {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font:
+    500 14px/1.2 Roboto,
+    sans-serif;
+  color: var(--mute);
+  pointer-events: none;
+}
+#sx #flower .fn {
+  position: absolute;
+  transform: translateY(-100%);
+  padding: 0 2px 3px;
+  text-align: center;
+  font:
+    500 13px/1.2 Roboto,
+    sans-serif;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+#sx #flower .fn .ft {
+  display: block;
+  color: var(--mute);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+@media (max-width: 600px) {
+  #sx #flower .fn {
+    font-size: 11px;
+  }
+  #sx #flower .fh,
+  #sx #flower .fn .ft {
+    font-size: 12px;
+  }
+}
 #sx .wg {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1063,4 +1101,30 @@ body {
 #groups,
 #steering {
   scroll-margin-top: 70px;
+}
+
+/* phones: keep the model/word bar to one scrollable row so it doesn't cover the screen */
+@media (max-width: 700px) {
+  #sx #wmBar .wrap {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #sx #wmBar .wrap::-webkit-scrollbar {
+    display: none;
+  }
+  #sx #wmBar .seg {
+    flex-wrap: nowrap;
+    flex: none;
+  }
+  #sx #wmBar .seg button,
+  #sx #rnd {
+    min-height: 38px;
+    padding: 0 12px;
+    white-space: nowrap;
+    flex: none;
+  }
+  #sx #rnd {
+    margin-left: 4px;
+  }
 }

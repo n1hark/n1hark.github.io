@@ -471,9 +471,10 @@
       </header>
 
       <p class="note">
-          This page is primarily a playground for the concepts presented in the preprint rather than a full account of them; for the complete technical details, see the
-          <a href="/assets/pdf/sense_selection.pdf">paper</a>. More interactive visualizations are coming soon!  
-     </p>
+        This page is primarily a playground for the concepts presented in the preprint rather than a full account of them; for the complete technical
+        details, see the
+        <a href="/assets/pdf/sense_selection.pdf">paper</a>. More interactive visualizations are coming soon!
+      </p>
 
       <section class="abstract">
         <h2>Abstract</h2>
@@ -489,7 +490,6 @@
           groups intrinsically from the model&rsquo;s own features and recognize them early in generation, which enables steering walks that boost
           sense diversity, as well as per-sense concept prototypes.
         </p>
-        
       </section>
 
       <!-- Temporarily hidden: original sections 01–04.
@@ -846,13 +846,13 @@
             <h2>How the label-free sense groups form</h2>
             <div class="seg" id="stepSeg">
               <button data-v="0" aria-pressed="true">Step 1 · Votes</button><button data-v="1">Step 2 · Agreement</button
-              ><button data-v="2">Step 3 · Cut and floor</button><button data-v="3">Step 4 · Merge check</button>
+              ><button data-v="2">Step 3 · Refine</button>
             </div>
             <div class="two" id="formTwo">
               <div class="stage">
                 <canvas id="fcan" aria-label="Grouping stage"></canvas>
                 <div id="fov">
-                  <button id="fplay" aria-label="Pause the views">View <b id="fcnt">1 / 1</b><span class="ic"></span></button>
+                  <button id="fplay" aria-label="Pause the votes">Vote <b id="fcnt">1 / 1</b><span class="ic"></span></button>
                 </div>
                 <button id="fmode" role="switch" aria-checked="false" aria-label="Show as image grid">
                   <span>Features</span><i></i><span>Grid</span>
