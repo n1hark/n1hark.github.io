@@ -406,24 +406,46 @@
     </style>
     <link rel="stylesheet" href="explorer/explorer.css" />
     <style>
-      /* Retain explorer.css's full-width backgrounds; constrain only
-         the contents of each band and the model/word selector. */
+      /* Preserve full-bleed backgrounds and align all explorer contents
+         to the same responsive inner column. */
+      #sx {
+        --sx-gutter: clamp(24px, 5vw, 64px);
+        --sx-content-width: 1120px;
+      }
       #sx .band,
       #sx #wmBar {
-        padding-inline: clamp(24px, 5vw, 64px);
+        padding-inline: var(--sx-gutter);
       }
       #sx .wrap {
-        max-width: 1120px;
+        max-width: var(--sx-content-width);
         margin-inline: auto;
       }
-      /* Match the typography and theme-aware colors of the paper page. */
+      #sx .sxcol {
+        width: calc(100% - var(--sx-gutter) - var(--sx-gutter));
+        max-width: var(--sx-content-width);
+        padding-inline: 0;
+        margin-inline: auto;
+      }
+
+      /* Consistent, larger headings in both the paper and explorer. */
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.55rem);
+      }
+      h2,
       #sx .band h2,
       #sx .sxcol h2 {
-        color: var(--fg);
-        font-size: 1.45rem;
+        font-size: clamp(1.5rem, 3vw, 1.75rem);
         font-weight: 500;
         line-height: 1.3;
         margin: 0 0 10px;
+      }
+      #sx .band h2,
+      #sx .sxcol h2,
+      #sx .sxcol .num {
+        color: var(--ink);
+      }
+      #sx .sxcol .num {
+        font-weight: 500;
       }
     </style>
   </head>
@@ -805,7 +827,7 @@
       <div id="sx">
         <div class="sxcol">
           <section id="groups">
-            <h2><span class="num">01</span>Making sense of the model</h2>
+            <h2><span class="num">01</span> Making sense of the model</h2>
             <p>We explore what one word means to a diffusion model. Pick a model and a word below and dive in, there’s a lot to play with!</p>
           </section>
         </div>
@@ -930,7 +952,7 @@
         </section>
         <div class="sxcol next">
           <section id="steering">
-            <h2><span class="num">02</span>Steering walks to minority senses</h2>
+            <h2><span class="num">02</span> Steering walks to minority senses</h2>
           </section>
         </div>
         <section class="band" id="steer">
