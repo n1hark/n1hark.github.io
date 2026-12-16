@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</title>
+    <title>From Noise to Meaning: Characterizing Sense Collapse in Text-to-Image Models</title>
     <meta
       name="description"
       content="Text-to-image models collapse onto one meaning of an ambiguous word. We trace the choice to the coarsest frequencies of the generative noise, show the model reads it, and steer toward missing senses."
     />
-    <meta property="og:title" content="From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models" />
+    <meta property="og:title" content="From Noise to Meaning: Characterizing Sense Collapse in Text-to-Image Models" />
     <meta
       property="og:description"
       content="Why text-to-image models draw one meaning of an ambiguous word, where in the noise the choice is made, and how to steer toward the others."
@@ -404,6 +404,7 @@
         font-weight: 500;
       }
     </style>
+    <link rel="stylesheet" href="explorer/explorer.css" />
   </head>
   <body>
     <button class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">&#9680;</button>
@@ -411,7 +412,7 @@
       <a class="home" href="https://n1hark.github.io/">&larr; n1hark.github.io</a>
 
       <header>
-        <h1>From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models</h1>
+        <h1>From Noise to Meaning: Characterizing Sense Collapse in Text-to-Image Models</h1>
         <p class="authors">
           <a href="https://n1hark.github.io/">Nihar Kalode</a> &nbsp;&middot;&nbsp;
           <a href="https://slazebni.cs.illinois.edu/">Svetlana Lazebnik</a>
@@ -460,7 +461,7 @@
         <a href="#noise">The sense lives in the noise</a>
         <a href="#layout">Same layout, different sense</a>
         <a href="#reading">Reading the sense</a>
-        <a href="#groups">Label-free sense groups</a>
+        <a href="#groups">Making sense of the model</a>
         <a href="#steering">Steering walks</a>
         <a href="#averages">Mental averages</a>
       </nav>
@@ -478,6 +479,10 @@
           within the first 5% of sampling steps, before it becomes visible, and reliably by mid-sampling. These findings allow us to discover sense
           groups intrinsically from the model&rsquo;s own features and recognize them early in generation, which enables steering walks that boost
           sense diversity, as well as per-sense concept prototypes.
+        </p>
+        <p class="note">
+          This page is a playground for the concepts in the preprint rather than a full account of them; for the complete technical details, see the
+          <a href="/assets/pdf/sense_selection.pdf">paper</a>.
         </p>
       </section>
 
@@ -810,180 +815,163 @@
         </p>
       </section>
 
-      <section id="groups">
-        <h2><span class="num">05</span>Label-free sense groups</h2>
-        <p class="lead">The model&rsquo;s own features recover the senses it keeps apart.</p>
-        <p>
-          We group a word&rsquo;s images using only the denoiser&rsquo;s features at mid-sampling, with no external encoder, no preset number of
-          groups and no sense names: HDBSCAN partitions of the features, combined by co-association. Labels are used only for scoring.
-        </p>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Second senses found &uarr;</th>
-                <th>n</th>
-                <th>CLIP + GMM, K = 2</th>
-                <th>True K</th>
-                <th>BIC</th>
-                <th>Ours</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>SD1.5</td>
-                <td>37</td>
-                <td>10</td>
-                <td>11</td>
-                <td>12</td>
-                <td class="win">15</td>
-              </tr>
-              <tr>
-                <td>SDXL</td>
-                <td>27</td>
-                <td>5</td>
-                <td>6</td>
-                <td>9</td>
-                <td class="win">14</td>
-              </tr>
-              <tr>
-                <td>SD3.5-M</td>
-                <td>24</td>
-                <td>8</td>
-                <td>9</td>
-                <td class="win">10</td>
-                <td>9</td>
-              </tr>
-              <tr>
-                <td>FLUX</td>
-                <td>13</td>
-                <td>4</td>
-                <td>5</td>
-                <td class="win">6</td>
-                <td>5</td>
-              </tr>
-              <tr>
-                <td><strong>All</strong></td>
-                <td>101</td>
-                <td>27</td>
-                <td>31</td>
-                <td>37</td>
-                <td class="win">43</td>
-              </tr>
-            </tbody>
-          </table>
+      <div id="sx">
+        <div class="sxcol">
+          <section id="groups">
+            <h2><span class="num">05</span>Making sense of the model</h2>
+            <p>We explore what one word means to a diffusion model. Pick a model and a word below and dive in, there’s a lot to play with!</p>
+          </section>
         </div>
-        <p class="note">
-          <strong>Label-free sense groups.</strong> Second senses found out of n word&ndash;models with 128-seed pools. CLIP + GMM follows DMA&rsquo;s
-          mode discovery with CLIP L/14.
-        </p>
-        <div class="chips">
-          <span class="chip">Pair by pair: <strong>19</strong> second senses DMA&rsquo;s two clusters miss, vs <strong>3</strong> the other way</span>
-          <span class="chip">Where CLIP purity &lt; .7 (U-Nets): <strong>12</strong> vs 1&ndash;3</span>
-          <span class="chip"><strong>0</strong> new-sense groups on single-sense controls</span>
-        </div>
-      </section>
-
-      <section id="steering">
-        <h2><span class="num">06</span>Steering walks to minority senses</h2>
-        <p class="lead">Make a minority sense reachable without naming it.</p>
-        <p>
-          Each group other than the largest is a target. At up to five steps before the <em>read step</em> (the first step where a probe on a cheap
-          readout separates the target group with cross-validated AUC &ge; .9), we pause sampling and edit only the phases of the latent&rsquo;s low
-          band, keeping its amplitudes and DC term, so its power spectrum is unchanged. Each update turns the latent by at most 2&deg;.
-        </p>
-        <figure>
-          <div class="frame">
-            <img
-              src="assets/steer_walk.webp"
-              alt="Steering walk on SD3.5-M 'pitcher': a seed that would draw a glass jug on a baseball field is pushed across the sense boundary and ends as a baseball pitcher."
-            />
+        <nav id="wmBar" aria-label="Model and word">
+          <div class="wrap">
+            <div class="seg" id="mSeg" role="group" aria-label="Model"></div>
+            <span class="wmSep" aria-hidden="true"></span>
+            <div class="seg" id="wSeg" role="group" aria-label="Word"></div>
+            <button class="btn" id="rnd" aria-label="Surprise me with a random model and word">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>Surprise me
+            </button>
           </div>
-          <figcaption>
-            <strong>A steering walk</strong> (SD3.5-M <em>&ldquo;pitcher&rdquo;</em>, one seed; schematic regions, real images). Unsteered, the seed
-            is drawn as a jug. At each step before the read step, a new probe (short dashed lines) separates the target group, and a push turns the
-            phases of the latent&rsquo;s low band toward it. Once the seed is past the sense boundary (star), sampling continues as usual and ends in
-            the minority sense.
-          </figcaption>
-        </figure>
-        <div class="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Second-sense share</th>
-                <th>Walk</th>
-                <th>Random turn</th>
-                <th>Switched</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>SD1.5</td>
-                <td class="win">.20 &rarr; .35</td>
-                <td>.20 &rarr; .21</td>
-                <td>.58</td>
-              </tr>
-              <tr>
-                <td>SDXL</td>
-                <td class="win">.26 &rarr; .29</td>
-                <td>.26 &rarr; .26</td>
-                <td>.38</td>
-              </tr>
-              <tr>
-                <td>SD3.5-M</td>
-                <td class="win">.30 &rarr; .35</td>
-                <td>.30 &rarr; .30</td>
-                <td>.65</td>
-              </tr>
-              <tr>
-                <td>FLUX</td>
-                <td class="win">.40 &rarr; .47</td>
-                <td>.40 &rarr; .40</td>
-                <td>.78</td>
-              </tr>
-            </tbody>
-          </table>
+        </nav>
+        <section class="band" id="form">
+          <div class="wrap">
+            <h2>How the label-free sense groups form</h2>
+            <div class="seg" id="stepSeg">
+              <button data-v="0" aria-pressed="true">Step 1 · Votes</button><button data-v="1">Step 2 · Agreement</button
+              ><button data-v="2">Step 3 · Cut and floor</button><button data-v="3">Step 4 · Merge check</button>
+            </div>
+            <div class="two" id="formTwo">
+              <div class="stage">
+                <canvas id="fcan" aria-label="Grouping stage"></canvas>
+                <div id="fov">
+                  <button id="fplay" aria-label="Pause the views">View <b id="fcnt">1 / 1</b><span class="ic"></span></button>
+                </div>
+                <button id="fmode" role="switch" aria-checked="false" aria-label="Show as image grid">
+                  <span>Features</span><i></i><span>Grid</span>
+                </button>
+              </div>
+              <div>
+                <p class="mute" id="stepDesc"></p>
+                <div id="stepTxt"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="time">
+          <div class="wrap">
+            <h2>The senses part early in sampling</h2>
+            <div class="two">
+              <div class="stage">
+                <canvas id="tcan" aria-label="Readout by sampling step. Click a group to zoom in."></canvas
+                ><button class="btn" id="tZoomOut" hidden>Zoom out</button
+                ><span id="thint" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24">
+                    <circle cx="10" cy="10" r="6.5" />
+                    <path d="M15 15l6 6M10 7v6M7 10h6" /></svg
+                  >Click a group or pinch to zoom</span
+                ><button id="tdot" role="switch" aria-checked="false" aria-label="Show as dots"><span>Images</span><i></i><span>Dots</span></button>
+              </div>
+              <div>
+                <p class="mute" id="tpara"></p>
+                <div class="tc" id="tHead">
+                  <div class="big" id="stepLab">Step 0</div>
+                  <button id="tplay" aria-label="Play the steps"></button>
+                </div>
+                <input type="range" id="tstep" min="0" max="20" value="0" aria-label="Sampling step" />
+                <svg id="curves" aria-label="Read accuracy by step"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="hero">
+          <div class="wrap">
+            <h2 id="h1"></h2>
+            <p id="loading"></p>
+          </div>
+          <div class="wrap hg">
+            <div>
+              <div class="lab">Layout</div>
+              <div class="seg" id="laySeg">
+                <button data-v="tsne" aria-pressed="true">Model’s map</button><button data-v="clip">CLIP’s map</button
+                ><button data-v="grid">Grid</button>
+              </div>
+              <div class="lab">Group by</div>
+              <div class="seg" id="colSeg">
+                <button data-v="ours" aria-pressed="true">Ours</button
+                ><span class="kgrp" role="group" aria-label="CLIP with K"
+                  >CLIP K =<button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></span
+                >
+              </div>
+              <div class="lab" id="legLab"></div>
+              <div class="legend" id="legend" style="margin-top: 6px"></div>
+            </div>
+            <div id="mapbox">
+              <canvas id="map" aria-label="Map of the samples. Click a group to zoom in."></canvas><button class="btn" id="zoomOut">Zoom out</button
+              ><button id="mdot" role="switch" aria-checked="false" aria-label="Show as dots"><span>Images</span><i></i><span>Dots</span></button
+              ><span id="zhint" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="10" cy="10" r="6.5" />
+                  <path d="M15 15l6 6M10 7v6M7 10h6" /></svg
+                >Click a group or pinch to zoom</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="band" id="clip">
+          <div class="wrap">
+            <h2 id="clipH">
+              CLIP with a preset K =<span class="seg" id="kSeg" role="group" aria-label="K"
+                ><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button
+                ><button data-v="5" aria-pressed="true">5</button></span
+              >
+            </h2>
+            <p class="mute" style="max-width: 110ch">
+              Why group images inside the model at all? A common shortcut is to embed the finished images with an external encoder such as CLIP and
+              split them into a preset number of modes, K. This has three problems. (i) It needs fully denoised images and a second network, which
+              adds compute. (ii) It brings in the encoder’s own biases, which muddies any reading of the model itself. (iii) A preset K assumes you
+              already know what the model expresses. But what it draws changes from seed to seed, so a pool can hold niche modes nobody planned for.
+              See for yourself how a preset K mixes modes: each bar shows which of our groups a CLIP cluster holds.
+            </p>
+            <div id="crows"></div>
+            <p class="mute" style="max-width: 110ch; margin-top: 14px">
+              A K that is too small folds niche modes into the major ones, so a distinct reading the model makes gets lost. A K that is too large does
+              the opposite: it splits large modes into sub-modes that are essentially the same.
+            </p>
+          </div>
+        </section>
+        <div class="sxcol next">
+          <section id="steering">
+            <h2><span class="num">06</span>Steering walks to minority senses</h2>
+          </section>
         </div>
-        <p class="note">
-          <strong>Steering toward the second sense.</strong> Its share of the 128-image pool before &rarr; after the walks, and after random turns of
-          the same seeds by the same angles. Switched: walked seeds not already showing the second sense that end in it.
-        </p>
-        <p>
-          On SD1.5, <em>crane</em> goes from .23 to .42 and <em>jaguar</em> from .04 to .40, as 46 of 59 walked seeds become cars. A walk is only as
-          good as its target: toward groups at least 75% pure, 70% of walked seeds switch.
-        </p>
-        <details>
-          <summary>More: steering walks, and the shape of sense regions</summary>
-          <figure class="narrow">
-            <div class="frame">
-              <img
-                loading="lazy"
-                src="assets/more_walks.webp"
-                alt="Grid of steering walks on SD1.5, SDXL, SD3.5-M and FLUX.1-schnell, each showing a seed before and after the walk."
-              />
+        <section class="band" id="steer">
+          <div class="wrap">
+            <p class="mute">
+              Small pushes can steer an image across the model’s sense boundary. At each timestep, we steer the latent towards the desired mode until
+              the latent is sufficiently across the boundary. After the steering walk is over, the latent is denoised and decoded as normal. Pick a
+              start and a mode to steer to, and visualize how successive pushes change the image’s sense.
+            </p>
+            <div class="sg">
+              <div class="pick" id="pick"></div>
+              <div id="flower"></div>
+              <div>
+                <div id="viewer">
+                  <div id="va"></div>
+                  <div id="vb" style="opacity: 0"></div>
+                  <span id="vcap"></span><button id="wplay" aria-label="Play the walk"></button>
+                </div>
+                <div class="film" id="film"></div>
+              </div>
+              <div id="smapBox">
+                <svg id="smap" viewBox="0 0 1 1" aria-label="The walk across the boundary"></svg>
+                <svg id="gauge" aria-label="Distance past the boundary"></svg>
+              </div>
             </div>
-            <figcaption>
-              <strong>Steering walks.</strong> Each block is one walk, from the largest group&rsquo;s sense (left) to the target group&rsquo;s sense
-              (right), with the start image and the same seed after the walk. Over all walks, 55% of the walked seeds not already showing the target
-              sense switch.
-            </figcaption>
-          </figure>
-          <figure>
-            <div class="frame">
-              <img
-                loading="lazy"
-                src="assets/sense_regions.webp"
-                alt="Images along great-circle interpolations between noises on FLUX.1-schnell; the sense switches exactly once between cross-sense seeds."
-              />
-            </div>
-            <figcaption>
-              <strong>Sense regions are contiguous and approximately convex.</strong> Images along the great circle between two starting noises
-              (FLUX.1-schnell). The sense switches exactly once between cross-sense pairs (top two rows) and stays fixed between same-sense seeds
-              (bottom row).
-            </figcaption>
-          </figure>
-        </details>
-      </section>
+          </div>
+        </section>
+      </div>
 
       <section id="averages">
         <h2><span class="num">07</span>Per-sense mental averages</h2>
@@ -1036,7 +1024,7 @@
           <button class="copy" type="button" data-target="bibtex-code">Copy</button>
           <pre id="bibtex-code">
 @misc{kalode2026noise,
-  title  = {From Noise to Meaning: Characterizing Sense Selection in Text-to-Image Models},
+  title  = {From Noise to Meaning: Characterizing Sense Collapse in Text-to-Image Models},
   author = {Kalode, Nihar and Lazebnik, Svetlana},
   year   = {2026},
   note   = {Preprint}
@@ -1070,5 +1058,6 @@
         });
       });
     </script>
+    <script src="explorer/explorer.js"></script>
   </body>
 </html>
