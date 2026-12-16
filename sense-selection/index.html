@@ -405,6 +405,44 @@
       }
     </style>
     <link rel="stylesheet" href="explorer/explorer.css" />
+    <style>
+      /* Integrate the wide interactive explorer with the paper page.
+         Placed after explorer.css so these rules override its full bleed. */
+      #sx {
+        --explorer-width: min(1240px, calc(100vw - 64px));
+        width: var(--explorer-width);
+        margin-inline: calc((100% - var(--explorer-width)) / 2);
+      }
+      #sx .sxcol {
+        max-width: 856px; /* main's 900px minus its two 22px gutters */
+        padding-inline: 0;
+      }
+      #sx .band,
+      #sx #wmBar {
+        padding-inline: clamp(12px, 2vw, 22px);
+      }
+      #sx .band h2 {
+        font-size: 1.3rem;
+        font-weight: 500;
+        line-height: 1.3;
+        margin-bottom: 12px;
+      }
+      #sx #time,
+      #sx #clip {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      @media (max-width: 960px) {
+        #sx {
+          width: 100%;
+          margin-inline: 0;
+        }
+        #sx .band,
+        #sx #wmBar {
+          padding-inline: 12px;
+        }
+      }
+    </style>
   </head>
   <body>
     <button class="theme-toggle" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">&#9680;</button>
@@ -427,44 +465,10 @@
         </div>
       </header>
 
-      <figure>
-        <div class="frame">
-          <img
-            src="assets/teaser.webp"
-            alt="FLUX.1 [schnell] and SD3.5-Medium samples for three ambiguous prompts: the seal is always the animal, the track almost always a railroad, the mustang almost always a car."
-          />
-        </div>
-        <figcaption>
-          <strong>Sense collapse in text-to-image models.</strong> Given a prompt that fits multiple meanings of an ambiguous word (in red), T2I
-          models collapse onto one meaning instead of depicting its varied interpretations: FLUX.1 [schnell] (left) and SD3.5-M (right) rarely, if
-          ever, render the seal as a stamp, the track as a running oval, or the mustang as a horse. Below each row: the sense distribution over 64
-          images; the boxed image is an example of the minority sense.
-        </figcaption>
-      </figure>
-
-      <div class="tldr">
-        <b>TL;DR</b> T2I models collapse onto one sense of an ambiguous word. In diffusion and flow models, the lowest frequencies of the generative
-        noise carry the sense a sample takes, yet the same noise can mean different senses to different models: the map from noise to sense belongs to
-        the model. The model commits early, before the sense is visible, so its own features can group samples by sense without labels, steer seeds
-        toward minority senses, and give each sense its own prototype.
-      </div>
-
-      <div class="stats">
-        <div class="stat"><span class="big">24</span><span>open diffusion, flow &amp; autoregressive models, all collapsed</span></div>
-        <div class="stat"><span class="big">0.08%</span><span>of Fourier coefficients can transplant a sense</span></div>
-        <div class="stat"><span class="big">5%</span><span>of sampling, and the sense is already readable</span></div>
-        <div class="stat"><span class="big">4&rarr;40%</span><span>cars among &ldquo;jaguar&rdquo; samples after steering</span></div>
-      </div>
-
-      <nav class="toc" aria-label="Sections">
-        <a href="#census">Census</a>
-        <a href="#noise">The sense lives in the noise</a>
-        <a href="#layout">Same layout, different sense</a>
-        <a href="#reading">Reading the sense</a>
-        <a href="#groups">Making sense of the model</a>
-        <a href="#steering">Steering walks</a>
-        <a href="#averages">Mental averages</a>
-      </nav>
+      <p class="note">
+          This page is primarily a playground for the concepts presented in the preprint rather than a full account of them; for the complete technical details, see the
+          <a href="/assets/pdf/sense_selection.pdf">paper</a>. More interactive visualizations are coming soon!  
+     </p>
 
       <section class="abstract">
         <h2>Abstract</h2>
@@ -480,12 +484,10 @@
           groups intrinsically from the model&rsquo;s own features and recognize them early in generation, which enables steering walks that boost
           sense diversity, as well as per-sense concept prototypes.
         </p>
-        <p class="note">
-          This page is a playground for the concepts in the preprint rather than a full account of them; for the complete technical details, see the
-          <a href="/assets/pdf/sense_selection.pdf">paper</a>.
-        </p>
+        
       </section>
 
+      <!-- Temporarily hidden: original sections 01–04.
       <section id="census">
         <h2><span class="num">01</span>A census of sense collapse</h2>
         <p class="lead">Images can vary in layout and style, yet all show one sense.</p>
@@ -815,10 +817,12 @@
         </p>
       </section>
 
+      -->
+
       <div id="sx">
         <div class="sxcol">
           <section id="groups">
-            <h2><span class="num">05</span>Making sense of the model</h2>
+            <h2><span class="num">01</span>Making sense of the model</h2>
             <p>We explore what one word means to a diffusion model. Pick a model and a word below and dive in, there’s a lot to play with!</p>
           </section>
         </div>
@@ -943,7 +947,7 @@
         </section>
         <div class="sxcol next">
           <section id="steering">
-            <h2><span class="num">06</span>Steering walks to minority senses</h2>
+            <h2><span class="num">02</span>Steering walks to minority senses</h2>
           </section>
         </div>
         <section class="band" id="steer">
@@ -973,6 +977,7 @@
         </section>
       </div>
 
+      <!-- Temporarily hidden: original section 07 and takeaway.
       <section id="averages">
         <h2><span class="num">07</span>Per-sense mental averages</h2>
         <p class="lead">Every mode gets its own prototype, rare ones included.</p>
@@ -1017,6 +1022,8 @@
         Collapse is a property of each model&rsquo;s map from coarse noise to meaning, and the model&rsquo;s own features can read this map to group
         samples by sense without labels, steer seeds toward minority senses and summarize each sense with its own prototype.
       </div>
+
+      -->
 
       <section id="bibtex">
         <h2>BibTeX</h2>
