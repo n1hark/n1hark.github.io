@@ -21,7 +21,7 @@
   // atlas tile as CSS background
   function bg(node, url, i, cols, rows) {
     const c = i % cols, r = Math.floor(i / cols);
-    node.style.backgroundImage = `url("${PGB}${url}?v=202612170718")`;
+    node.style.backgroundImage = `url("${PGB}${url}?v=202612170724")`;
     node.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
     node.style.backgroundPosition = `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`;
   }
@@ -32,6 +32,8 @@
 
   // ---------- sense colours ----------
   const SPAL = ["--s0", "--s1", "--s2", "--s3", "--s4"];
+  // the transplant uses its own two sense colours (gold, teal): blue and orange there mean recipient and donor
+  function mixColor(order, l) { const i = order.indexOf(String(l)); return i === 0 || i === 1 ? `var(${["--s2", "--s3"][i]})` : senseColor(order, l); }
   function senseColor(order, l) {
     if (l == null || l === "?") return "transparent";
     l = String(l);
@@ -466,7 +468,7 @@
     seg($("#mKeys"), D.keys.map((K) => {
       // two thumbnails, one per sense, then the word over the model name
       const n = K.porder.length, cols = 8, rows = Math.ceil(n / cols);
-      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170718');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
+      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170724');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
       return { v: K.key, t: `<span class="kth" aria-hidden="true">${th(K.pairs[0].a)}${th(K.pairs[0].b)}</span><span class="ktx"><b>${K.word}</b><small>${K.label}</small></span>`, title: `${K.word}: ${K.senses.join(" / ")} · ${K.label}` };
     }), k0, (v) => mSetKey(v));
     $("#mK").min = -KPAD; $("#mK").max = D.conds.length - 1 + KPAD; $("#mKt").innerHTML = D.conds.map((c, i) => `<button tabindex="-1" data-i="${i}" style="left:calc(11px + (100% - 22px) * ${kFrac(i)})">${c.slice(1)}</button>`).join(""); $("#mKt").onclick = (e) => { const b = e.target.closest("button"); if (b) { MX.ki = +b.dataset.i; mUpdate(); } }; $("#mK").addEventListener("input", (e) => { MX.ki = Math.max(0, Math.min(D.conds.length - 1, Math.round(+e.target.value))); mUpdate(); });
@@ -495,7 +497,7 @@
     // tray, cross-pair seeds first grouped by sense
     const box = $("#mTray"); box.innerHTML = "";
     const rows = {};
-    K.senses.forEach((sn) => { const r = el("div", { class: "trow" }); r.appendChild(el("div", { class: "tl" }, `<i style="background:${senseColor(K.senses, sn)}"></i>${sn}`)); rows[sn] = el("div", { class: "tray" }); r.appendChild(rows[sn]); box.appendChild(r); });
+    K.senses.forEach((sn) => { const r = el("div", { class: "trow" }); r.appendChild(el("div", { class: "tl" }, `<i style="background:${mixColor(K.senses, sn)}"></i>${sn}`)); rows[sn] = el("div", { class: "tray" }); r.appendChild(rows[sn]); box.appendChild(r); });
     const seeds = K.porder.slice().sort((a, b) => a - b);
     seeds.forEach((s) => {
       const sn = senseOf(K, s); const tray = rows[sn];
@@ -545,8 +547,8 @@
     const sr = $("#sRec"), sd = $("#sDon");
     sr.classList.add("filled", "rec"); sd.classList.add("filled", "don"); parBg(sr, K, R); parBg(sd, K, Dn);
     const sR = senseOf(K, R), sD = senseOf(K, Dn);
-    $("#sRecL").innerHTML = `<span class="chip"><i style="background:${senseColor(K.senses, sR)}"></i>${sR}</span>`;
-    $("#sDonL").innerHTML = `<span class="chip"><i style="background:${senseColor(K.senses, sD)}"></i>${sD}</span>`;
+    $("#sRecL").innerHTML = `<span class="chip"><i style="background:${mixColor(K.senses, sR)}"></i>${sR}</span>`;
+    $("#sDonL").innerHTML = `<span class="chip"><i style="background:${mixColor(K.senses, sD)}"></i>${sD}</span>`;
     const h = hyb(K, p, R, MX.band, MX.ki);
     const url = `mix/${K.key}/${p.id}.jpg`;
     const res = $("#mRes"), fb = $("#mResB");
@@ -556,7 +558,7 @@
     requestAnimationFrame(() => { fb.style.transition = ""; fb.style.opacity = 1; });
     res.dataset.cur = JSON.stringify({ u: url, i: h.row * 5 + MX.ki });
     const hl = h.lab;
-    $("#mResL").innerHTML = hl == null ? "" : `<span class="chip"><i style="background:${senseColor(K.senses, hl)}"></i>${pretty(hl)}</span>`;
+    $("#mResL").innerHTML = hl == null ? "" : `<span class="chip"><i style="background:${mixColor(K.senses, hl)}"></i>${pretty(hl)}</span>`;
     // verdict
     const k = MX.D.conds[MX.ki].slice(1);
     const giver = MX.band === "low" ? `the donor's frequencies up to k = ${k}` : `the donor's frequencies above k = ${k}`;
@@ -867,7 +869,7 @@
   function stopPlay() { if (ON.play) cancelAnimationFrame(ON.play); ON.play = null; const b = $("#oPlay"); if (b) { b.innerHTML = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2L9 5L2.5 8.8z"/></svg>'; b.setAttribute("aria-label", "Play"); } }
 
   // ---------- load ----------
-  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170718').then((r) => r.json())))
+  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170724').then((r) => r.json())))
     .then(([c, m, o]) => { cInit(c); mInit(m); oInit(o); })
     .catch((e) => { PG.appendChild(el("p", { class: "note" }, "Could not load data: " + e)); });
 })();

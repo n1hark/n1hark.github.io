@@ -116,7 +116,7 @@ const SXB = "explorer/";
     if (cache[key]) return cache[key];
     bytes = {};
     const [d, pb, wb] = await Promise.all([
-      fetch(`${SXB}data_${key}.json?v=202612170718`).then((r) => {
+      fetch(`${SXB}data_${key}.json?v=202612170724`).then((r) => {
         if (!r.ok) throw new Error("data " + r.status);
         return r.json();
       }),
@@ -483,16 +483,17 @@ const SXB = "explorer/";
       st();
     }
     const fpos = (i) => {
-      const pad = 18;
+      const pad = 18,
+        top = fstep === 1 ? pad : 60;
       if (fmode === "img") {
         const c = Math.ceil(Math.sqrt(N)),
           r = Math.ceil(N / c),
           k = rank[i],
           cw = (FW - 2 * pad) / c,
-          ch = (FH - 2 * pad) / r;
-        return [pad + ((k % c) + 0.5) * cw, pad + (Math.floor(k / c) + 0.5) * ch, Math.min(cw, ch) * 0.92];
+          ch = (FH - pad - top) / r;
+        return [pad + ((k % c) + 0.5) * cw, top + (Math.floor(k / c) + 0.5) * ch, Math.min(cw, ch) * 0.92];
       }
-      return [pad + P[i][0] * (FW - 2 * pad), pad + P[i][1] * (FH - 2 * pad), 0];
+      return [pad + P[i][0] * (FW - 2 * pad), top + P[i][1] * (FH - pad - top), 0];
     };
     function dots(colFn, dim) {
       gridBg(fctx, FW, FH);
