@@ -116,7 +116,7 @@ const SXB = "explorer/";
     if (cache[key]) return cache[key];
     bytes = {};
     const [d, pb, wb] = await Promise.all([
-      fetch(`${SXB}data_${key}.json?v=202612170724`).then((r) => {
+      fetch(`${SXB}data_${key}.json?v=202612170734`).then((r) => {
         if (!r.ok) throw new Error("data " + r.status);
         return r.json();
       }),
@@ -520,15 +520,15 @@ const SXB = "explorer/";
     const vname = (v) => {
       let m = v.match(/^(Sc|S)_(\w+?)_(\w+)$/);
       if (m) {
-        const ly = { up1: "up block", mid: "mid block", hyper: "both blocks" }[m[2]] || m[2];
+        const ly = { up1: "Late-layer features", mid: "Mid-layer features", hyper: "Mid + late-layer features" }[m[2]] || m[2];
         const st =
           D.model === "sd15"
-            ? { native: "as rendered", flip: "with mirror", all: "7 versions" }
-            : { native: "nearby patches", flip: "mirrored patches", all: "anywhere" };
+            ? { native: "image as drawn", flip: "image + its mirror", all: "7 variations of the image" }
+            : { native: "matched by position", flip: "matched by position, mirror too", all: "matched anywhere in the image" };
         return `${ly} · ${st[m[3]] || m[3]}`;
       }
       m = v.match(/^([jds])(\d+)\/c$/);
-      if (m) return `word token · ${{ j: "joint", d: "double", s: "single" }[m[1]]} block ${+m[2]}`;
+      if (m) return `The word’s own features · layer ${+m[2]}`;
       return v;
     };
     function fdraw() {
@@ -604,7 +604,7 @@ const SXB = "explorer/";
       const T = $("#stepTxt");
       $("#stepDesc").textContent = DESC[fstep];
       if (fstep === 0) {
-        T.innerHTML = '<h3 id="vname"></h3>';
+        T.innerHTML = '<div class="lab" style="margin-top:14px">This view</div><h3 id="vname" style="margin-top:2px"></h3>';
         setCnt();
       } else if (fstep === 1) {
         T.innerHTML = '<div id="pairBox"></div>';

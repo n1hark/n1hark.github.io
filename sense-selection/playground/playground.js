@@ -21,7 +21,7 @@
   // atlas tile as CSS background
   function bg(node, url, i, cols, rows) {
     const c = i % cols, r = Math.floor(i / cols);
-    node.style.backgroundImage = `url("${PGB}${url}?v=202612170724")`;
+    node.style.backgroundImage = `url("${PGB}${url}?v=202612170734")`;
     node.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
     node.style.backgroundPosition = `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`;
   }
@@ -468,7 +468,7 @@
     seg($("#mKeys"), D.keys.map((K) => {
       // two thumbnails, one per sense, then the word over the model name
       const n = K.porder.length, cols = 8, rows = Math.ceil(n / cols);
-      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170724');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
+      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170734');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
       return { v: K.key, t: `<span class="kth" aria-hidden="true">${th(K.pairs[0].a)}${th(K.pairs[0].b)}</span><span class="ktx"><b>${K.word}</b><small>${K.label}</small></span>`, title: `${K.word}: ${K.senses.join(" / ")} · ${K.label}` };
     }), k0, (v) => mSetKey(v));
     $("#mK").min = -KPAD; $("#mK").max = D.conds.length - 1 + KPAD; $("#mKt").innerHTML = D.conds.map((c, i) => `<button tabindex="-1" data-i="${i}" style="left:calc(11px + (100% - 22px) * ${kFrac(i)})">${c.slice(1)}</button>`).join(""); $("#mKt").onclick = (e) => { const b = e.target.closest("button"); if (b) { MX.ki = +b.dataset.i; mUpdate(); } }; $("#mK").addEventListener("input", (e) => { MX.ki = Math.max(0, Math.min(D.conds.length - 1, Math.round(+e.target.value))); mUpdate(); });
@@ -869,7 +869,7 @@
   function stopPlay() { if (ON.play) cancelAnimationFrame(ON.play); ON.play = null; const b = $("#oPlay"); if (b) { b.innerHTML = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2L9 5L2.5 8.8z"/></svg>'; b.setAttribute("aria-label", "Play"); } }
 
   // ---------- load ----------
-  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170724').then((r) => r.json())))
+  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170734').then((r) => r.json())))
     .then(([c, m, o]) => { cInit(c); mInit(m); oInit(o); })
     .catch((e) => { PG.appendChild(el("p", { class: "note" }, "Could not load data: " + e)); });
 })();
