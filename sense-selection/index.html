@@ -404,13 +404,18 @@
         font-weight: 500;
       }
     </style>
-    <link rel="stylesheet" href="explorer/explorer.css" />
+    <link rel="stylesheet" href="explorer/explorer.css?v=202612170653" />
+    <link rel="stylesheet" href="playground/playground.css?v=202612170653" />
     <style>
+      /* one content width for all five sections, wide enough to keep the section 04 model/word bar on one line */
+      :root {
+        --page-w: 1040px;
+      }
       /* Preserve full-bleed backgrounds and align all explorer contents
          to the same responsive inner column. */
       #sx {
         --sx-gutter: clamp(24px, 5vw, 64px);
-        --sx-content-width: 1120px;
+        --sx-content-width: var(--page-w);
       }
       #sx .band,
       #sx #wmBar {
@@ -447,6 +452,105 @@
       #sx .sxcol .num {
         font-weight: 500;
       }
+      /* the whole page renders at 90% on desktop screens */
+      @media (min-width: 900px) {
+        html {
+          zoom: 0.9;
+        }
+      }
+      /* full-bleed bands: 100vw scaled back up where the browser zooms viewport units too (--vwfix is measured by a script below) */
+      #sx,
+      #pg {
+        width: calc(100vw * var(--vwfix, 1));
+        margin-left: calc(50% - 50vw * var(--vwfix, 1));
+      }
+      /* the header, abstract and BibTeX column shares the sections' content width */
+      main {
+        max-width: calc(var(--page-w) + 44px);
+      }
+      /* vertical rhythm scaled with the narrower column (856 / 1120) */
+      #sx .band {
+        padding-block: clamp(22px, 3vw, 42px);
+      }
+      #sx .sxcol + .band {
+        padding-top: 10px;
+      }
+      #sx .sxcol.next {
+        padding-top: 42px;
+        padding-bottom: 0;
+      }
+      #sx #steer {
+        padding-top: 0;
+      }
+      #sx #curves {
+        height: 200px;
+      }
+      /* model/word bar: one line at every width; the word list scrolls sideways if it runs out of room */
+      #sx #wmBar .wrap {
+        flex-wrap: nowrap;
+      }
+      #sx #mSeg,
+      #sx .wmSep,
+      #sx #rnd {
+        flex: none;
+      }
+      #sx #rnd {
+        white-space: nowrap;
+      }
+      #sx #wSeg {
+        flex: 0 1 auto;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      #sx #wSeg::-webkit-scrollbar {
+        display: none;
+      }
+      #sx #wSeg button {
+        flex: none;
+        font-style: normal;
+      }
+      /* one colour scheme for the whole page, inspired by the Illinois orange and blue */
+      :root {
+        --accent: #2f5d9e;
+        --accent-soft: #eef2f7;
+      }
+      :root[data-theme="dark"] {
+        --accent: #8fb3ee;
+        --accent-soft: #1c2633;
+      }
+      #sx {
+        --acc: #2f5d9e;
+        --panel: #eef2f7;
+        --hero: #eef2f7;
+      }
+      :root[data-theme="dark"] #sx {
+        --acc: #8fb3ee;
+        --panel: #1c2633;
+        --hero: #1c2633;
+      }
+      #sx .sxcol .num {
+        color: var(--accent);
+      }
+      /* the theme button sits above the sticky bar and joins it while the bar is pinned */
+      .theme-toggle {
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        transition:
+          top 0.25s ease,
+          width 0.25s ease,
+          height 0.25s ease,
+          background-color 0.25s ease,
+          border-color 0.25s ease,
+          color 0.25s ease;
+      }
+      .theme-toggle.in-bar {
+        width: 44px;
+        height: 44px;
+      }
     </style>
   </head>
   <body>
@@ -471,9 +575,8 @@
       </header>
 
       <p class="note">
-        This page is primarily a playground for the concepts presented in the preprint rather than a full account of them; for the complete technical
-        details, see the
-        <a href="/assets/pdf/sense_selection.pdf">paper</a>. More interactive visualizations are coming soon!
+        This page is primarily a playground for the results presented in our work rather than a full account of them; for the complete technical
+        details, please see the <a href="/assets/pdf/sense_selection.pdf">preprint</a>!
       </p>
 
       <section class="abstract">
@@ -824,10 +927,86 @@
 
       -->
 
+      <div id="pg">
+        <div class="sxcol">
+          <section id="collapse">
+            <h2><span class="num">01</span> Sense collapse</h2>
+            <p>An ambiguous word has various interpretations, and yet modern open-source image generation models overwhelmingly prefer to render one particular sense. Whether the prompt is the bare word or a sentence whose context allows several meanings, the models collapse. This poor sense diversity is not an artifact of incapacity, however, as the models are able to draw suppressed senses with glossed prompts. Pick a word and a prompt type to see for yourself which sense each model reaches for, and watch the hidden ones appear when you name them!</p>
+          </section>
+        </div>
+        <section class="band panel on" id="p-col">
+          <div class="wrap">
+    <div class="cpick">
+      <div><div class="lbl">Word</div><div class="seg" id="cWords"></div></div>
+      <div><div class="lbl">Prompt type</div><div class="seg segc" id="cMode"></div></div>
+      </div>
+    <div class="prompt" id="cPrompt"></div>
+    <div id="cModels"></div>
+          </div>
+        </section>
+        <div class="sxcol next">
+          <section id="noise">
+            <h2><span class="num">02</span> Sense lives in the noise</h2>
+            <p>Every image starts out as random noise, and which sense the model draws is already written into that seed. But where in the noise does it live? We split the starting noise into frequency bands, from the coarsest blobs to the finest grain, and move only the lowest band from one seed into another. Drag and drop two images onto <b style="color:var(--rec);font-weight:500">Recipient</b> and <b style="color:var(--don);font-weight:500">Donor</b>, then slide the cutoff to hand over more of the donor's coarse structure. With a cross-sense pair, watch for the moment the hybrid stops looking like the recipient and takes on the donor's sense, and notice how small a share of the noise it takes!</p>
+          </section>
+        </div>
+        <section class="band panel on" id="p-mix">
+          <div class="wrap">
+    <div class="mixtop">
+      <div><div class="lbl">Example</div><div class="seg" id="mKeys"></div></div>
+      <div><div class="lbl">Images</div><div id="mTray"></div></div>
+    </div>
+    <div class="eqw">
+      <div class="eq">
+        <div class="pair"><div><div class="slot" id="sRec"><div class="ph">Recipient</div></div><div class="cap"><span style="color:var(--rec);font-weight:500">Recipient</span><span id="sRecL"></span></div></div>
+          <div><div class="slot" id="sDon"><div class="ph">Donor</div></div><div class="cap"><span style="color:var(--don);font-weight:500">Donor</span><span id="sDonL"></span></div></div>
+          </div>
+        <div class="recipe">
+          <div class="rdisk"><canvas class="px" id="mDisk" width="128" height="128" aria-label="Which frequencies of the starting noise come from each image"></canvas></div>
+          
+          <div class="share"><b id="mShare">—</b> <span id="mShareT"></span></div>
+          <div class="kbox">
+            <div class="lbl">Transplant cutoff</div><div class="kval" id="mKv" hidden></div>
+            <input type="range" id="mK" min="-0.35" max="4.35" step="any" value="2" aria-label="Transplant cutoff k" />
+            <div class="kticks" id="mKt" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="op"><span class="opg" aria-hidden="true">=</span></div>
+        <div class="resw"><div class="res" id="mRes"><div class="fade" id="mResB"></div></div><div class="cap"><span style="font-weight:500">Hybrid</span><span id="mResL"></span></div></div>
+        <svg class="eqarr" id="eqArr" aria-hidden="true"></svg>
+      </div>
+      <div class="verdict" id="mVerdict"></div>
+    </div>
+          </div>
+        </section>
+        <div class="sxcol next">
+          <section id="layout">
+            <h2><span class="num">03</span> Same layout, different sense</h2>
+            <p>It is known that a seed's coarsest spatial structure shapes the layout of the image, and above we saw it carries the sense too. So, does the layout force the sense itself? Not quite: the final call is still the model's. Below, one starting noise gives several models the same layout, and each reads it as something different!</p>
+          </section>
+        </div>
+        <section class="band panel on" id="p-oni">
+          <div class="wrap">
+    
+    <div class="ongrid">
+      <div>
+        <div class="khead" style="align-items:center;margin-bottom:10px"><div class="lbl" style="font-size:1rem;color:var(--fg);font-weight:500">Example</div><button class="btn" id="oSurprise" aria-label="Surprise me with a random example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>Surprise me</button></div>
+        <div id="oStrip"></div>
+      </div>
+      <div>
+        <div class="vwrap"><div class="viewer" id="oView"></div></div>
+        <div class="ticks" id="oTicks"></div>
+      </div>
+    </div>
+          </div>
+        </section>
+        <div class="toast" id="toast"></div>
+      </div>
+
       <div id="sx">
         <div class="sxcol">
           <section id="groups">
-            <h2><span class="num">01</span> Making sense of the model</h2>
+            <h2><span class="num">04</span> Making sense of the model</h2>
             <p>We explore what one word means to a diffusion model. Pick a model and a word below and dive in, there’s a lot to play with!</p>
           </section>
         </div>
@@ -952,7 +1131,7 @@
         </section>
         <div class="sxcol next">
           <section id="steering">
-            <h2><span class="num">02</span> Steering walks to minority senses</h2>
+            <h2><span class="num">05</span> Steering walks to minority senses</h2>
           </section>
         </div>
         <section class="band" id="steer">
@@ -1070,6 +1249,43 @@
         });
       });
     </script>
-    <script src="explorer/explorer.js"></script>
+    <script src="explorer/explorer.js?v=202612170653"></script>
+    <script src="playground/playground.js?v=202612170653"></script>
+    <script>
+      // full-bleed bands under page zoom: measure how wide 100vw comes out and correct it
+      (function () {
+        var root = document.documentElement;
+        function fix() {
+          var s = document.getElementById("sx");
+          if (!s) return;
+          var k = parseFloat(getComputedStyle(root).getPropertyValue("--vwfix")) || 1,
+            w = s.getBoundingClientRect().width;
+          if (w > 0) {
+            var nk = (k * innerWidth) / w;
+            if (Math.abs(nk - k) > 0.001) root.style.setProperty("--vwfix", nk.toFixed(4));
+          }
+        }
+        fix();
+        addEventListener("resize", fix);
+        addEventListener("load", fix);
+      })();
+      // the theme button joins the model/word bar while it is pinned to the top, and leaves as soon as the bar scrolls away
+      (function () {
+        var t = document.querySelector(".theme-toggle"),
+          bar = document.getElementById("wmBar"),
+          raf = 0;
+        if (!t || !bar) return;
+        function upd() {
+          raf = 0;
+          var r = bar.getBoundingClientRect(),
+            on = r.top <= 0.5 && r.top > -1 && r.bottom > 0;
+          t.classList.toggle("in-bar", on);
+          t.style.top = on ? (r.height - 44) / 2 + "px" : "";
+        }
+        addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+        addEventListener("resize", upd);
+        upd();
+      })();
+    </script>
   </body>
 </html>
