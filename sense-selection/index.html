@@ -404,8 +404,8 @@
         font-weight: 500;
       }
     </style>
-    <link rel="stylesheet" href="explorer/explorer.css?v=202612170710" />
-    <link rel="stylesheet" href="playground/playground.css?v=202612170710" />
+    <link rel="stylesheet" href="explorer/explorer.css?v=202612170734" />
+    <link rel="stylesheet" href="playground/playground.css?v=202612170734" />
     <style>
       /* one content width for all five sections, wide enough to keep the section 04 model/word bar on one line */
       :root {
@@ -522,6 +522,22 @@
       #sx #legNote {
         font-size: 12.5px;
         margin-top: 8px;
+      }
+      @media (max-width: 520px) {
+        #sx #zhint,
+        #sx #thint {
+          font-size: 0;
+          gap: 0;
+          padding: 0 13px;
+        }
+        #sx #fmode[aria-checked="true"] span:first-child,
+        #sx #fmode[aria-checked="false"] span:last-child,
+        #sx #mdot[aria-checked="true"] span:first-child,
+        #sx #mdot[aria-checked="false"] span:last-child,
+        #sx #tdot[aria-checked="true"] span:first-child,
+        #sx #tdot[aria-checked="false"] span:last-child {
+          display: none;
+        }
       }
       /* one colour scheme for the whole page, inspired by the Illinois orange and blue */
       :root {
@@ -1262,8 +1278,8 @@
         });
       });
     </script>
-    <script src="explorer/explorer.js?v=202612170710"></script>
-    <script src="playground/playground.js?v=202612170710"></script>
+    <script src="explorer/explorer.js?v=202612170734"></script>
+    <script src="playground/playground.js?v=202612170734"></script>
     <script>
       // full-bleed bands under page zoom: measure how wide 100vw comes out and correct it
       (function () {
