@@ -21,7 +21,7 @@
   // atlas tile as CSS background
   function bg(node, url, i, cols, rows) {
     const c = i % cols, r = Math.floor(i / cols);
-    node.style.backgroundImage = `url("${PGB}${url}?v=202612170653")`;
+    node.style.backgroundImage = `url("${PGB}${url}?v=202612170718")`;
     node.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
     node.style.backgroundPosition = `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`;
   }
@@ -85,7 +85,7 @@
     const P = $("#cPrompt");
     const swap = !!CL.pwid && CL.pwid !== W.id;
     const morph = !RM && CL.pm && (CL.pm !== CL.mode || swap) && !!P.animate;
-    const olds = morph ? [...P.querySelectorAll("q:not(.pghost)")].filter((q) => q.querySelector(".pw")).map((q) => ({ node: q.cloneNode(true), r: q.getBoundingClientRect(), w: q.querySelector(".pw").getBoundingClientRect() })) : [];
+    const olds = morph ? [...P.querySelectorAll("q:not(.pghost)")].filter((q) => q.querySelector(".pw")).map((q) => ({ node: q.cloneNode(true), r: zrect(q), w: zrect(q.querySelector(".pw")) })) : [];
     CL.pm = CL.mode; CL.pwid = W.id;
     P.innerHTML = promptHTML(W, CL.mode);
     P.classList.toggle("split", CL.mode === "gloss");
@@ -226,10 +226,10 @@
   // morph: the word slides (and splits or merges) while the text around it unfurls from it or folds into it
   // swap (a new word): the old word blurs out and the new one blurs in where it stood, before the new prompt unfurls from it
   function promptMorph(P, olds, swap) {
-    const PR = P.getBoundingClientRect();
+    const PR = zrect(P);
     const news = [...P.querySelectorAll("q:not(.pghost)")];
     if (!news.length) return;
-    const nw = news.map((q) => q.querySelector(".pw").getBoundingClientRect());
+    const nw = news.map((q) => zrect(q.querySelector(".pw")));
     const D = 620, E = "cubic-bezier(.2,.75,.2,1)";
     const OPEN = "inset(-30% 0 -30% 0)", SHUT_L = "inset(-30% 0 -30% 100%)", SHUT_R = "inset(-30% 100% -30% 0)";
     news.forEach((q, j) => {
@@ -429,8 +429,10 @@
   // hover: a slightly larger copy of the image floats over it, so nothing in the row moves
   const ZM = { el: null, tile: null };
   // the page is zoomed (html { zoom }), so fixed positions are scaled; measure the factor with a probe and undo it
-  let ZP = null;
+  var ZP;
   function zk() { if (!ZP) { ZP = el("div", { "aria-hidden": "true" }); Object.assign(ZP.style, { position: "fixed", left: "100px", top: "0", width: "100px", height: "1px", visibility: "hidden", pointerEvents: "none" }); PG.appendChild(ZP); } const p = ZP.getBoundingClientRect(); return [p.width / 100 || 1, p.left / 100 || 1]; }
+  // a box in CSS pixels of the zoomed page (getBoundingClientRect gives screen pixels)
+  function zrect(n) { const r = n.getBoundingClientRect(), q = zk()[0]; return { left: r.left / q, right: r.right / q, top: r.top / q, bottom: r.bottom / q, width: r.width / q, height: r.height / q, x: r.x / q, y: r.y / q }; }
   function placeZoom() { const r = ZM.tile.getBoundingClientRect(), [ks, kp] = zk(); Object.assign(ZM.el.style, { left: r.left / kp + "px", top: r.top / kp + "px", width: r.width / ks + "px", height: r.height / ks + "px" }); }
   function showZoom(t) {
     if (t.classList.contains("ph") || !t.style.backgroundImage) return;
@@ -464,7 +466,7 @@
     seg($("#mKeys"), D.keys.map((K) => {
       // two thumbnails, one per sense, then the word over the model name
       const n = K.porder.length, cols = 8, rows = Math.ceil(n / cols);
-      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170653');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
+      const th = (s) => { const i = K.porder.indexOf(s), c = i % cols, r = Math.floor(i / cols); return `<i style="background-image:url('${PGB}mix/${K.key}/parents.jpg?v=202612170718');background-size:${cols * 100}% ${rows * 100}%;background-position:${(c / (cols - 1)) * 100}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%"></i>`; };
       return { v: K.key, t: `<span class="kth" aria-hidden="true">${th(K.pairs[0].a)}${th(K.pairs[0].b)}</span><span class="ktx"><b>${K.word}</b><small>${K.label}</small></span>`, title: `${K.word}: ${K.senses.join(" / ")} · ${K.label}` };
     }), k0, (v) => mSetKey(v));
     $("#mK").min = -KPAD; $("#mK").max = D.conds.length - 1 + KPAD; $("#mKt").innerHTML = D.conds.map((c, i) => `<button tabindex="-1" data-i="${i}" style="left:calc(11px + (100% - 22px) * ${kFrac(i)})">${c.slice(1)}</button>`).join(""); $("#mKt").onclick = (e) => { const b = e.target.closest("button"); if (b) { MX.ki = +b.dataset.i; mUpdate(); } }; $("#mK").addEventListener("input", (e) => { MX.ki = Math.max(0, Math.min(D.conds.length - 1, Math.round(+e.target.value))); mUpdate(); });
@@ -570,13 +572,13 @@
   // arrows from Recipient to the outer ring and from Donor into the centre disk, laid out from the live positions
   function drawArrows() {
     const eq = $(".eq"), sv = $("#eqArr"); if (!eq || !sv || !MX.K) return;
-    const E = eq.getBoundingClientRect(), dk = $("#mDisk").getBoundingClientRect();
+    const E = zrect(eq), dk = zrect($("#mDisk"));
     if (!E.width || !dk.width) return;
     const cx = dk.left + dk.width / 2 - E.left, cy = dk.top + dk.height / 2 - E.top, R = dk.width / 2;
     const k = +MX.D.conds[MX.ki].slice(1), rin = Math.min(R, (k / MX.K.latent) * dk.width);
     const f = (v) => v.toFixed(1);
     const one = (id, toCentre) => {
-      const s = $(id).getBoundingClientRect();
+      const s = zrect($(id));
       let sx, sy, dx, dy;
       if (s.right <= dk.left) { sx = s.right - E.left + 6; sy = s.top + s.height / 2 - E.top; dx = 1; dy = 0;
         // start level with the disk, so the curve never drops into the share line under it
@@ -865,7 +867,7 @@
   function stopPlay() { if (ON.play) cancelAnimationFrame(ON.play); ON.play = null; const b = $("#oPlay"); if (b) { b.innerHTML = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2L9 5L2.5 8.8z"/></svg>'; b.setAttribute("aria-label", "Play"); } }
 
   // ---------- load ----------
-  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170653').then((r) => r.json())))
+  Promise.all(["collapse.json", "mix.json", "onion.json"].map((u) => fetch(PGB + u + '?v=202612170718').then((r) => r.json())))
     .then(([c, m, o]) => { cInit(c); mInit(m); oInit(o); })
     .catch((e) => { PG.appendChild(el("p", { class: "note" }, "Could not load data: " + e)); });
 })();

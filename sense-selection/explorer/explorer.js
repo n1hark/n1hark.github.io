@@ -116,7 +116,7 @@ const SXB = "explorer/";
     if (cache[key]) return cache[key];
     bytes = {};
     const [d, pb, wb] = await Promise.all([
-      fetch(`${SXB}data_${key}.json?v=202612170710`).then((r) => {
+      fetch(`${SXB}data_${key}.json?v=202612170718`).then((r) => {
         if (!r.ok) throw new Error("data " + r.status);
         return r.json();
       }),
