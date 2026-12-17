@@ -4,14 +4,14 @@ const SXB = "explorer/";
     $$ = (s) => [...document.querySelectorAll(s)];
   const PAL = {
     dark: {
-      GC: ["#f5a524", "#ff6b4a", "#efe6d2", "#2ec4b6", "#d66bd9", "#8ecae6", "#9bdc5c"],
-      CC: ["#8ecae6", "#ffd166", "#06d6a0", "#ef476f", "#b388eb"],
-      VC: ["#f5a524", "#ff6b4a", "#efe6d2", "#2ec4b6", "#d66bd9", "#8ecae6", "#06d6a0", "#ffd166", "#b388eb", "#ef476f"],
+      GC: ["#ff8a4c", "#7ea6e8", "#f2c14e", "#4cc0bd", "#d08ac4", "#7cc8e8", "#93c47d"],
+      CC: ["#9fb6e0", "#f0a070", "#a9cc7f", "#c9a07a", "#b3a6e6"],
+      VC: ["#ff8a4c", "#7ea6e8", "#f2c14e", "#4cc0bd", "#d08ac4", "#7cc8e8", "#93c47d", "#9fb6e0", "#c9a07a", "#b3a6e6"],
     },
     light: {
-      GC: ["#d98200", "#e4572e", "#9c8657", "#13a394", "#b24bb6", "#2f8fc0", "#5e9e22"],
-      CC: ["#2f8fc0", "#d9a400", "#0aa57a", "#d63a5e", "#8a63d2"],
-      VC: ["#d98200", "#e4572e", "#9c8657", "#13a394", "#b24bb6", "#2f8fc0", "#0aa57a", "#d9a400", "#8a63d2", "#d63a5e"],
+      GC: ["#e8692e", "#2f5d9e", "#d9a21b", "#1f8a8a", "#9c4f8f", "#4aa3c9", "#5f9a4e"],
+      CC: ["#34507e", "#b5542a", "#6f8f45", "#8a5a3a", "#7a6ab3"],
+      VC: ["#e8692e", "#2f5d9e", "#d9a21b", "#1f8a8a", "#9c4f8f", "#4aa3c9", "#5f9a4e", "#34507e", "#8a5a3a", "#7a6ab3"],
     },
   };
   const GC = [],
@@ -116,7 +116,7 @@ const SXB = "explorer/";
     if (cache[key]) return cache[key];
     bytes = {};
     const [d, pb, wb] = await Promise.all([
-      fetch(`${SXB}data_${key}.json`).then((r) => {
+      fetch(`${SXB}data_${key}.json?v=202612170647`).then((r) => {
         if (!r.ok) throw new Error("data " + r.status);
         return r.json();
       }),
@@ -318,7 +318,7 @@ const SXB = "explorer/";
       NV = VI.length;
     const rank = new Array(N);
     ord.forEach((i, k) => (rank[i] = k));
-    let fmode = "feat";
+    let fmode = "img";
     const AG = new Uint16Array(N * N);
     VI.forEach((v) => {
       const L = ST.labels[v],
@@ -686,6 +686,7 @@ const SXB = "explorer/";
     };
     const fm = $("#fmode");
     const fset = () => fm.setAttribute("aria-checked", fmode === "img");
+    fmode = fstep === 2 ? "feat" : "img";
     fset();
     fm.onclick = () => {
       fmode = fmode === "img" ? "feat" : "img";
@@ -697,6 +698,8 @@ const SXB = "explorer/";
     $("#fmode").hidden = fstep === 1;
     segs("#stepSeg", (v) => {
       fstep = exStep = +v;
+      fmode = fstep === 2 ? "feat" : "img";
+      fset();
       clearTimeout(mtimer);
       cancelAnimationFrame(mraf);
       mshow = false;
@@ -814,7 +817,7 @@ const SXB = "explorer/";
       if (focus >= 0) zoomTo(focus, true);
       kick();
     }
-    function zoomTo(g, keep) {
+    function zoomTo(g, keep, ai) {
       if (g < 0) {
         vt.cx = 0.5;
         vt.cy = 0.5;
@@ -846,6 +849,10 @@ const SXB = "explorer/";
         vt.cx = (x0 + x1) / 2;
         vt.cy = (y0 + y1) / 2;
         vt.z = Math.max(1, Math.min(6, 0.72 / Math.max(bw, bh)));
+        if (ai != null && ai >= 0 && P[ai]) {
+          vt.cx += (P[ai][0] - vt.cx) * 0.5;
+          vt.cy += (P[ai][1] - vt.cy) * 0.5;
+        }
       }
       if (!keep) focus = g;
       legend();
@@ -895,8 +902,8 @@ const SXB = "explorer/";
       const zs = Math.min(3.2, Math.sqrt(view.z)),
         s = tsize() * zs,
         dr = Math.max(5, Math.min(9, W / 110)) * Math.min(1.6, Math.sqrt(view.z));
-      if (colour === "ours" && (layout === "tsne" || layout === "pca") && settle > 0) {
-        const Ct = D.cont[layout];
+      if (colour === "ours" && (layout === "tsne" || layout === "pca" || layout === "clip") && settle > 0) {
+        const Ct = D.cont[layout] || {};
         for (const g in Ct) {
           const al = focus >= 0 && +g !== focus ? 0.25 : 1;
           for (const lv of ["0.8", "0.5"])
@@ -1032,7 +1039,7 @@ const SXB = "explorer/";
       "click",
       () => {
         if (moved) return;
-        if (hover >= 0) zoomTo(lab[hover] === focus && vt.z > 1.02 ? -1 : lab[hover]);
+        if (hover >= 0) zoomTo(lab[hover] === focus && vt.z > 1.02 ? -1 : lab[hover], false, hover);
         else if (vt.z > 1.02 || focus >= 0) zoomTo(-1);
       },
       sig
@@ -1142,7 +1149,7 @@ const SXB = "explorer/";
     function tkick() {
       if (!traf && !dead) traf = requestAnimationFrame(tanim);
     }
-    function tzoomTo(g) {
+    function tzoomTo(g, ai) {
       if (g < 0) {
         tvt.cx = 0.5;
         tvt.cy = 0.5;
@@ -1174,6 +1181,10 @@ const SXB = "explorer/";
         tvt.cx = (x0 + x1) / 2;
         tvt.cy = (y0 + y1) / 2;
         tvt.z = Math.max(1, Math.min(6, 0.72 / Math.max(bw, bh)));
+        if (ai != null && ai >= 0 && P[ai]) {
+          tvt.cx += (P[ai][0] - tvt.cx) * 0.5;
+          tvt.cy += (P[ai][1] - tvt.cy) * 0.5;
+        }
       }
       tkick();
     }
@@ -1349,7 +1360,7 @@ const SXB = "explorer/";
       "click",
       () => {
         if (tmoved) return;
-        if (thov >= 0) tzoomTo(tvt.z > 1.02 && Math.abs(tvt.z - 1) > 0.02 && thov >= 0 && tc.dataset.g == String(lab[thov]) ? -1 : lab[thov]);
+        if (thov >= 0) tzoomTo(tvt.z > 1.02 && Math.abs(tvt.z - 1) > 0.02 && thov >= 0 && tc.dataset.g == String(lab[thov]) ? -1 : lab[thov], thov);
         else if (tvt.z > 1.02) tzoomTo(-1);
         tc.dataset.g = tvt.z > 1.02 && thov >= 0 ? lab[thov] : "";
       },
