@@ -116,7 +116,7 @@ const SXB = "explorer/";
     if (cache[key]) return cache[key];
     bytes = {};
     const [d, pb, wb] = await Promise.all([
-      fetch(`${SXB}data_${key}.json?v=202612170647`).then((r) => {
+      fetch(`${SXB}data_${key}.json?v=202612170710`).then((r) => {
         if (!r.ok) throw new Error("data " + r.status);
         return r.json();
       }),
@@ -762,7 +762,7 @@ const SXB = "explorer/";
       S = D.forming.length - 1;
     $("#h1").textContent = `${NUM[KG] || KG} things ${M.label} means by “${D.word}”`;
     $("#loading").textContent = "";
-    $("#legLab").textContent = `Our ${(NUM[KG] || String(KG)).toLowerCase()} groups`;
+    $("#legLab").textContent = `Our ${(NUM[KG] || String(KG)).toLowerCase()} groups*`;
     $("#tpara").textContent =
       "The model’s feature readout until mid-sampling. The curves show the AUC of a probe trained to tell each group’s images apart from all the others, i.e. how well that group can be read at each step.";
 
@@ -1543,8 +1543,8 @@ const SXB = "explorer/";
         others = [...Array(KG).keys()].filter((g) => g !== g0 && walkOf(seed, g)),
         n = Math.max(1, others.length),
         gap = 3,
-        cs = 30,
-        ps = Math.min(46, (100 - (n - 1) * gap) / n),
+        cs = 26,
+        ps = Math.min(32, (100 - (n - 1) * gap) / n),
         tot = n * ps + (n - 1) * gap,
         hh = 7,
         Hb = Math.max(cs, tot),
